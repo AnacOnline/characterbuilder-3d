@@ -26,3 +26,5 @@ export {
 } from './defaults'
 
 export { CHARACTER_PRESETS, getPresetById } from './presets'
+
+export { sanitizeCharacterConfig } from './sanitize'

@@ -53,15 +53,6 @@
   background: radial-gradient(90% 70% at 50% 45%, rgba(40, 52, 76, 0.55), rgba(8, 10, 15, 0.86));
 }
 
-.character-viewport__spinner {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.14);
-  border-top-color: var(--accent);
-  animation: cb-spin 0.9s linear infinite;
-}
-
 .character-viewport__loading-text {
   font-weight: 500;
 }

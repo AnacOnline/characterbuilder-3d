@@ -9,6 +9,7 @@ import { createCharacterEngine, type CharacterEngine } from '../../three'
 import type { CameraView, CharacterConfig } from '../../types'
 import { cn } from '../../utils'
 import { Button } from '../ui/Button'
+import { Spinner } from '../ui/Spinner'
 
 /** Imperative actions exposed on the viewport (PNG capture, camera moves). */
 export interface CharacterViewportHandle {
@@ -135,7 +136,7 @@ export function CharacterViewport({
 
       {!ready && !error ? (
         <div className="character-viewport__loading" role="status" aria-live="polite">
-          <span className="character-viewport__spinner" aria-hidden="true" />
+          <Spinner size={34} />
           <span className="character-viewport__loading-text">Preparing the studio…</span>
         </div>
       ) : null}

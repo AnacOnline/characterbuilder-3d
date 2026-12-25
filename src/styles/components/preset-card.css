@@ -1,0 +1,109 @@
+/* ==========================================================================
+   PresetCard — selectable preset summary with palette dots and state badges.
+   ========================================================================== */
+.preset-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  width: 100%;
+  padding: 9px 12px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+  text-align: left;
+  transition:
+    border-color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-base) ease;
+}
+
+.preset-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.preset-card.is-active {
+  border-color: rgba(200, 242, 80, 0.45);
+  background: linear-gradient(180deg, rgba(200, 242, 80, 0.13), rgba(200, 242, 80, 0.035));
+  box-shadow:
+    0 10px 26px -18px rgba(200, 242, 80, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.preset-card__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.preset-card__name {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--text-1);
+}
+
+.preset-card__meta {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.preset-card__tagline {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-2);
+}
+
+.preset-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 17px;
+  margin-top: 2px;
+}
+
+.preset-card__palette {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.preset-card__dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.preset-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.preset-card__badge--edited {
+  background: rgba(255, 180, 84, 0.14);
+  color: var(--amber);
+}

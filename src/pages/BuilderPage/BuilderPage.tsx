@@ -1,13 +1,20 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AppHeader, Icon } from '../../components'
+import { AppHeader, BuilderPanel, BuilderStage, Icon, PresetSidebar } from '../../components'
+import { useCharacterBuilder } from '../../hooks'
+import type { BuilderTab, CameraView } from '../../types'
 
 /**
- * Builder page shell created in Part 1. The full studio (Three.js viewport,
- * control panels and presets) is wired in Parts 2–3.
+ * Builder page: presets rail, live Three.js stage and the tabbed control
+ * panel, wired together by `useCharacterBuilder`.
  */
 export function BuilderPage() {
+  const builder = useCharacterBuilder()
+  const [tab, setTab] = useState<BuilderTab>('body')
+  const [cameraView, setCameraView] = useState<CameraView>('three-quarter')
+
   return (
-    <div className="builder-shell">
+    <div className="builder-page">
       <AppHeader
         actions={
           <Link to="/about" className="btn btn--ghost btn--sm btn--collapse-sm">
@@ -16,15 +23,58 @@ export function BuilderPage() {
           </Link>
         }
       />
-      <main className="builder-placeholder">
-        <div className="builder-placeholder__card anim-fade-up">
-          <span className="eyebrow">Studio boot</span>
-          <h1>The 3D character studio is being assembled.</h1>
-          <p>
-            The workspace, control panels and the Three.js viewport land in the next milestones. Everything is
-            built in the open — follow the progress on the About page.
-          </p>
-        </div>
+
+      <main className="builder-workspace">
+        <PresetSidebar
+          className="builder-workspace__presets"
+          activePresetId={builder.activePresetId}
+          presetId={builder.presetId}
+          isModified={builder.isModified}
+          onSelectPreset={(preset) => builder.selectPreset(preset.id)}
+          onRandomize={builder.randomize}
+          onReset={builder.reset}
+          canReset={builder.canReset}
+        />
+
+        <BuilderStage
+          className="builder-workspace__stage"
+          config={builder.config}
+          characterName={builder.characterName}
+          characterTagline={builder.characterTagline}
+          cameraView={cameraView}
+          onCameraViewChange={setCameraView}
+          onTurntableChange={(turntable) => builder.setScene({ turntable })}
+        />
+
+        <BuilderPanel
+          className="builder-workspace__panel"
+          config={builder.config}
+          tab={tab}
+          onTabChange={setTab}
+          onGenderChange={(gender) =>
+            builder.updateConfig((draft) => {
+              draft.gender = gender
+            })
+          }
+          onBodyChange={builder.setBody}
+          onBodyReset={builder.resetBody}
+          onAppearanceChange={(patch) =>
+            builder.updateConfig((draft) => {
+              Object.assign(draft.appearance, patch)
+            })
+          }
+          onOutfitChange={(patch) =>
+            builder.updateConfig((draft) => {
+              Object.assign(draft.outfit, patch)
+            })
+          }
+          onPoseChange={(pose) =>
+            builder.updateConfig((draft) => {
+              draft.pose = pose
+            })
+          }
+          onSceneChange={builder.setScene}
+        />
       </main>
     </div>
   )

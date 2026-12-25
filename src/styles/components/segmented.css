@@ -1,0 +1,59 @@
+/* ==========================================================================
+   SegmentedControl — pill radio group (flex row or grid via --seg-columns).
+   ========================================================================== */
+.segmented {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+}
+
+.segmented--grid {
+  display: grid;
+  grid-template-columns: repeat(var(--seg-columns, 2), minmax(0, 1fr));
+}
+
+.segmented__option {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+.segmented__option:hover:not(.is-active) {
+  color: var(--text-1);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.segmented__option.is-active {
+  color: var(--accent-bright);
+  font-weight: 600;
+  background: linear-gradient(180deg, rgba(200, 242, 80, 0.18), rgba(200, 242, 80, 0.08));
+  box-shadow:
+    inset 0 0 0 1px rgba(200, 242, 80, 0.32),
+    0 4px 12px -8px rgba(0, 0, 0, 0.8);
+}
+
+.segmented--sm {
+  border-radius: 10px;
+}
+
+.segmented--sm .segmented__option {
+  height: 31px;
+  font-size: 12.5px;
+  border-radius: 7px;
+}
