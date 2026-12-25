@@ -1,0 +1,178 @@
+/* ==========================================================================
+   App header & brand
+   ========================================================================== */
+.app-header {
+  position: relative;
+  z-index: var(--z-header);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--header-height);
+  padding: 0 clamp(14px, 2.2vw, 28px);
+  background: var(--glass-strong);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+/* Brand ------------------------------------------------------------------ */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-md);
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, var(--accent-bright) 0%, var(--accent) 45%, var(--mint) 100%);
+  color: #0d1405;
+  box-shadow:
+    0 8px 20px -8px rgba(200, 242, 80, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.brand:hover .brand__mark {
+  transform: rotate(-6deg) scale(1.04);
+}
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.brand__name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-1);
+}
+
+.brand__name em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.brand__sub {
+  margin-top: 3px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* Navigation ------------------------------------------------------------- */
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  margin-left: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-subtle);
+}
+
+.app-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-2);
+  transition:
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+.app-nav__link:hover {
+  color: var(--text-1);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.app-nav__link.is-active {
+  color: var(--text-1);
+  background: var(--surface-3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    var(--shadow-sm);
+}
+
+/* Actions ---------------------------------------------------------------- */
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.app-header__divider {
+  width: 1px;
+  height: 24px;
+  margin: 0 4px;
+  background: var(--border-default);
+}
+
+.app-header__repo {
+  color: var(--text-2);
+}
+
+.app-header__repo:hover {
+  color: var(--text-1);
+}
+
+/* Generic page scroller (About, Not Found) -------------------------------- */
+.page-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+@media (max-width: 760px) {
+  .app-header {
+    gap: var(--space-2);
+    padding: 0 14px;
+  }
+
+  .app-nav {
+    margin-left: 0;
+  }
+
+  .brand__sub {
+    display: none;
+  }
+
+  .brand__name {
+    font-size: 15.5px;
+  }
+
+  .brand__mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+}
+
+@media (max-width: 560px) {
+  .brand__text {
+    display: none;
+  }
+
+  .app-nav__link {
+    padding: 0 12px;
+  }
+}

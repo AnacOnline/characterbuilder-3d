@@ -1,10 +1,17 @@
-function App() {
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { AboutPage, BuilderPage, NotFoundPage } from './pages'
+
+/** Vite injects `BASE_URL` with a trailing slash; React Router wants none. */
+const basename = import.meta.env.BASE_URL.replace(/\/+$/, '') || '/'
+
+export default function App() {
   return (
-    <main className="app-placeholder">
-      <h1>Character Builder 3D</h1>
-      <p>Studio is being prepared…</p>
-    </main>
+    <BrowserRouter basename={basename}>
+      <Routes>
+        <Route path="/" element={<BuilderPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
-
-export default App

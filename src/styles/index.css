@@ -1,0 +1,14 @@
+/* ==========================================================================
+   Styles entry point — import order matters (tokens → base → components/pages).
+   ========================================================================== */
+@import './tokens.css';
+@import './base.css';
+@import './animations.css';
+
+@import './layout/app-header.css';
+
+@import './components/button.css';
+
+@import './pages/builder.css';
+@import './pages/about.css';
+@import './pages/not-found.css';
