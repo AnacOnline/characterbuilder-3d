@@ -8,6 +8,7 @@
 @import './layout/app-header.css';
 
 @import './components/button.css';
+@import './components/character-viewport.css';
 
 @import './pages/builder.css';
 @import './pages/about.css';
