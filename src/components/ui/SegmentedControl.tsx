@@ -12,6 +12,7 @@ export interface SegmentedControlProps<T extends string> {
   /** When set, lays the options out in a grid with this many columns. */
   columns?: number
   size?: 'sm' | 'md'
+  disabled?: boolean
   className?: string
 }
 
@@ -26,6 +27,7 @@ export function SegmentedControl<T extends string>({
   label,
   columns,
   size = 'md',
+  disabled = false,
   className,
 }: SegmentedControlProps<T>) {
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([])
@@ -52,10 +54,12 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
+      aria-disabled={disabled || undefined}
       className={cn(
         'segmented',
         size === 'sm' && 'segmented--sm',
         wrap && 'segmented--grid',
+        disabled && 'is-disabled',
         className,
       )}
       style={wrap ? ({ '--seg-columns': columns } as CSSProperties) : undefined}
@@ -71,6 +75,7 @@ export function SegmentedControl<T extends string>({
             type="button"
             role="radio"
             aria-checked={checked}
+            disabled={disabled}
             tabIndex={index === activeIndex ? 0 : -1}
             title={option.description}
             className={cn('segmented__option', checked && 'is-active')}

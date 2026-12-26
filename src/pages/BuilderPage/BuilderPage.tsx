@@ -1,18 +1,67 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AppHeader, BuilderPanel, BuilderStage, Icon, PresetSidebar } from '../../components'
+import {
+  AppHeader,
+  BuilderPanel,
+  BuilderStage,
+  Icon,
+  ModelRail,
+  type BuilderStageHandle,
+} from '../../components'
+import { DEFAULT_CAMERA_VIEW } from '../../data'
 import { useCharacterBuilder, usePageTitle } from '../../hooks'
-import type { BuilderTab, CameraView } from '../../types'
+import type { BuilderTab, CameraView, MoveDirection, StudioTelemetry } from '../../types'
 
 /**
- * Builder page: presets rail, live Three.js stage and the tabbed control
- * panel, wired together by `useCharacterBuilder`.
+ * Builder page: base-model rail, live Three.js simulation stage and the
+ * tabbed Mesh / Motion / Scene panel, wired together by `useCharacterBuilder`.
  */
 export function BuilderPage() {
   usePageTitle('Builder — Character Builder 3D')
   const builder = useCharacterBuilder()
-  const [tab, setTab] = useState<BuilderTab>('body')
-  const [cameraView, setCameraView] = useState<CameraView>('three-quarter')
+  const resetBuilder = builder.reset
+  const rotateBuilderBy = builder.rotateBy
+  const [tab, setTab] = useState<BuilderTab>('mesh')
+  const [cameraView, setCameraView] = useState<CameraView>(DEFAULT_CAMERA_VIEW)
+  const [telemetry, setTelemetry] = useState<StudioTelemetry>(() => ({
+    x: 0,
+    z: 0,
+    heading: builder.config.rotation,
+    moving: false,
+  }))
+  const stageRef = useRef<BuilderStageHandle>(null)
+
+  const handleMoveStart = useCallback((direction: MoveDirection) => {
+    stageRef.current?.setMoveDirection(direction, true)
+  }, [])
+
+  const handleMoveEnd = useCallback((direction: MoveDirection) => {
+    stageRef.current?.setMoveDirection(direction, false)
+  }, [])
+
+  const handleNudge = useCallback((direction: MoveDirection) => {
+    stageRef.current?.nudge(direction)
+  }, [])
+
+  const handleResetPosition = useCallback(() => {
+    stageRef.current?.resetPosition()
+  }, [])
+
+  const handleCameraReset = useCallback(() => {
+    stageRef.current?.setCameraView(cameraView)
+  }, [cameraView])
+
+  const handleResetStudio = useCallback(() => {
+    resetBuilder()
+    setCameraView(DEFAULT_CAMERA_VIEW)
+    // Fly even when the state already sits on the default station (after a manual orbit).
+    stageRef.current?.setCameraView(DEFAULT_CAMERA_VIEW)
+    stageRef.current?.resetPosition()
+  }, [resetBuilder])
+
+  const atCentre = Math.hypot(telemetry.x, telemetry.z) < 0.01
+  const canResetStudio =
+    builder.canReset || !atCentre || cameraView !== DEFAULT_CAMERA_VIEW
 
   return (
     <div className="builder-page">
@@ -26,25 +75,24 @@ export function BuilderPage() {
       />
 
       <main className="builder-workspace">
-        <PresetSidebar
-          className="builder-workspace__presets"
-          activePresetId={builder.activePresetId}
-          presetId={builder.presetId}
-          isModified={builder.isModified}
-          onSelectPreset={(preset) => builder.selectPreset(preset.id)}
-          onRandomize={builder.randomize}
-          onReset={builder.reset}
-          canReset={builder.canReset}
+        <ModelRail
+          className="builder-workspace__rail"
+          config={builder.config}
+          canReset={canResetStudio}
+          onModelChange={builder.selectModel}
+          onReset={handleResetStudio}
         />
 
         <BuilderStage
+          ref={stageRef}
           className="builder-workspace__stage"
           config={builder.config}
-          characterName={builder.characterName}
-          characterTagline={builder.characterTagline}
           cameraView={cameraView}
+          telemetry={telemetry}
           onCameraViewChange={setCameraView}
-          onTurntableChange={(turntable) => builder.setScene({ turntable })}
+          onAutoRotateChange={builder.setAutoRotate}
+          onTelemetry={setTelemetry}
+          onRotateStep={rotateBuilderBy}
         />
 
         <BuilderPanel
@@ -52,29 +100,16 @@ export function BuilderPage() {
           config={builder.config}
           tab={tab}
           onTabChange={setTab}
-          onGenderChange={(gender) =>
-            builder.updateConfig((draft) => {
-              draft.gender = gender
-            })
-          }
-          onBodyChange={builder.setBody}
-          onBodyReset={builder.resetBody}
-          onAppearanceChange={(patch) =>
-            builder.updateConfig((draft) => {
-              Object.assign(draft.appearance, patch)
-            })
-          }
-          onOutfitChange={(patch) =>
-            builder.updateConfig((draft) => {
-              Object.assign(draft.outfit, patch)
-            })
-          }
-          onPoseChange={(pose) =>
-            builder.updateConfig((draft) => {
-              draft.pose = pose
-            })
-          }
-          onSceneChange={builder.setScene}
+          updateConfig={builder.updateConfig}
+          onRotateBy={rotateBuilderBy}
+          telemetry={telemetry}
+          cameraView={cameraView}
+          onMoveStart={handleMoveStart}
+          onMoveEnd={handleMoveEnd}
+          onNudge={handleNudge}
+          onResetPosition={handleResetPosition}
+          onCameraViewChange={setCameraView}
+          onCameraReset={handleCameraReset}
         />
       </main>
     </div>

@@ -167,7 +167,7 @@
 
 .architecture-list li {
   display: grid;
-  grid-template-columns: 132px 1fr;
+  grid-template-columns: 192px minmax(0, 1fr);
   gap: 14px;
   align-items: baseline;
   padding: 12px 0;
@@ -234,11 +234,26 @@
   color: var(--text-1);
 }
 
+.stack-card__notes {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.stack-card__label {
+  padding-top: 18px;
+  border-top: 1px dashed var(--border-subtle);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
 .facts {
   display: grid;
   gap: 10px;
-  margin-top: auto;
-  padding-top: 26px;
+  margin-top: 14px;
 }
 
 .facts li {
@@ -257,6 +272,78 @@
   border-radius: 50%;
   background: var(--accent);
   transform: translateY(-2px);
+}
+
+/* Asset credits ----------------------------------------------------------- */
+.about-credits__lead {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+.credit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.credit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+  border: 1px solid var(--border-subtle);
+}
+
+.credit-card__badge {
+  align-self: flex-start;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+}
+
+.credit-card h3 {
+  margin-top: 4px;
+  font-size: 18px;
+}
+
+.credit-card h3 a,
+.credit-card p a {
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.22);
+  text-underline-offset: 3px;
+  transition: color var(--dur-fast) ease;
+}
+
+.credit-card h3 a:hover,
+.credit-card p a:hover {
+  color: var(--accent-bright);
+}
+
+.credit-card p {
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+
+.credit-card__license {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+  transition: color var(--dur-fast) ease;
+}
+
+.credit-card__license:hover {
+  color: var(--accent-bright);
 }
 
 /* Footer ------------------------------------------------------------------ */
@@ -293,7 +380,8 @@
 
 @media (max-width: 680px) {
   .about-grid,
-  .steps {
+  .steps,
+  .credit-grid {
     grid-template-columns: 1fr;
   }
 

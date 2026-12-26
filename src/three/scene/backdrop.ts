@@ -4,6 +4,9 @@ import type { SceneMoodPreset } from '../types'
 
 const TEXTURE_WIDTH = 64
 const TEXTURE_HEIGHT = 512
+/** Distance fog starts well behind the orbit camera so the character never washes out. */
+const FOG_NEAR = 15
+const FOG_FAR = 38
 
 /** Paint a soft vertical gradient with a central glow into a small canvas texture. */
 function createBackdropTexture(preset: SceneMoodPreset): CanvasTexture {
@@ -53,7 +56,7 @@ export class Backdrop {
     this.texture?.dispose()
     this.texture = next
     this.scene.background = next
-    this.scene.fog = new Fog(preset.fogColor, 8, 22)
+    this.scene.fog = new Fog(preset.fogColor, FOG_NEAR, FOG_FAR)
   }
 
   dispose(): void {

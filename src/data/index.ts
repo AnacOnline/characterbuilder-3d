@@ -1,30 +1,33 @@
 export {
-  BODY_FIELDS,
-  BODY_RANGE,
-  BOTTOM_STYLE_OPTIONS,
   CAMERA_VIEW_OPTIONS,
-  EYE_COLORS,
   findColorName,
-  GENDER_OPTIONS,
-  HAIR_COLORS,
-  HAIR_STYLE_OPTIONS,
-  OUTFIT_COLORS,
-  POSE_OPTIONS,
+  SCENE_MOOD_IDS,
   SCENE_MOOD_OPTIONS,
-  SHOE_STYLE_OPTIONS,
   SKIN_TONES,
-  TOP_STYLE_OPTIONS,
 } from './catalogs'
-export type { SceneMoodOption } from './catalogs'
+
+export { createDefaultConfig, DEFAULT_CONFIG } from './defaults'
 
 export {
-  createDefaultBody,
-  createDefaultConfig,
-  DEFAULT_BODY,
-  DEFAULT_CHARACTER_NAME,
-  DEFAULT_CONFIG,
-} from './defaults'
+  describeStage,
+  getLowPolyStats,
+  LOW_POLY_KEEP_RATIO,
+  LOW_POLY_LEVEL_OPTIONS,
+  LOW_POLY_LEVELS,
+  MODEL_IDS,
+  MODEL_INFO,
+  reductionPercent,
+} from './models'
 
-export { CHARACTER_PRESETS, getPresetById } from './presets'
+export { sanitizeStudioConfig } from './sanitize'
 
-export { sanitizeCharacterConfig } from './sanitize'
+export {
+  DEFAULT_CAMERA_VIEW,
+  DISC_RADIUS,
+  MODEL_HEIGHT,
+  MOVE_RADIUS,
+  MOVE_SPEED_RANGE,
+  NUDGE_DISTANCE,
+  ROTATE_STEP_DEGREES,
+  STAGE_HEIGHT,
+} from './simulation'

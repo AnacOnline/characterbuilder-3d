@@ -11,7 +11,10 @@ export {
   roundTo,
   sliderToSigned,
   smoothstep,
+  wrapDegrees,
 } from './math'
+
+export { formatCount, formatDegrees, formatSignedFixed } from './format'
 
 export { pickOne, randomAround, randomBool, randomFloat, randomInt } from './random'
 

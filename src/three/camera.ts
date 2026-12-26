@@ -1,28 +1,41 @@
-import { Vector3, type PerspectiveCamera } from 'three'
+import { Spherical, Vector3, type PerspectiveCamera } from 'three'
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { CameraView } from '../types'
 import { clamp, easeInOutCubic } from '../utils'
-import { CAMERA_LIMITS, CAMERA_TRANSITION_MS, CAMERA_VIEWS, DEFAULT_CAMERA_VIEW } from './constants'
+import {
+  CAMERA_FIT_ASPECT,
+  CAMERA_FIT_MAX,
+  CAMERA_LIMITS,
+  CAMERA_TRANSITION_MS,
+  CAMERA_VIEWS,
+  DEFAULT_CAMERA_VIEW,
+} from './constants'
 
 interface CameraTransition {
-  fromPosition: Vector3
-  toPosition: Vector3
   fromTarget: Vector3
   toTarget: Vector3
+  fromSpherical: Spherical
+  toSpherical: Spherical
+  /** Shortest signed azimuth delta (radians), so flights never wrap the long way. */
+  deltaTheta: number
   start: number
   duration: number
 }
 
-/**
- * Minimal horizontal framing margin (world units) the camera keeps in view on
- * narrow/portrait screens, so wide poses (T-pose, wave) never get cropped.
- */
-const FIT_REFERENCE_WIDTH = 0.7
+/** Respect the OS "reduce motion" preference by cutting between stations. */
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
 
 /**
  * Camera choreography around the OrbitControls rig: fly-to transitions
- * between the four preset stations and automatic pull-back on portrait
- * viewports. The user can always orbit/zoom freely in between.
+ * between the four preset stations and automatic pull-back on narrow
+ * viewports so the circular plane always stays in view. The user can always
+ * orbit and zoom freely in between.
  */
 export class CameraRig {
   private readonly camera: PerspectiveCamera
@@ -49,16 +62,12 @@ export class CameraRig {
     return this.transition !== null
   }
 
-  get fitFactor(): number {
-    return this.fit
-  }
-
   /**
    * Adapt the framing distance to the viewport aspect ratio. Pass
    * `reposition = false` before the first view has been applied.
    */
   setAspect(aspect: number, reposition = true): void {
-    const next = clamp(FIT_REFERENCE_WIDTH / Math.max(aspect, 0.3), 1, 2.1)
+    const next = clamp(CAMERA_FIT_ASPECT / Math.max(aspect, 0.3), 1, CAMERA_FIT_MAX)
     if (Math.abs(next - this.fit) < 0.01) return
     const previous = this.fit
     this.fit = next
@@ -73,8 +82,19 @@ export class CameraRig {
     this.controls.update()
   }
 
+  /** Apply and clear any pending damped orbit inertia in one step. */
+  private flushInertia(): void {
+    if (!this.controls.enableDamping) return
+    this.controls.enableDamping = false
+    this.controls.update()
+    this.controls.enableDamping = true
+  }
+
   /** Fly (or cut, with `immediate`) to a preset station. */
   setView(view: CameraView, options: { immediate?: boolean } = {}): void {
+    // Preset stations are exact: discard leftover drag inertia first so it
+    // cannot nudge the camera off the station after the flight lands.
+    this.flushInertia()
     const preset = CAMERA_VIEWS[view] ?? CAMERA_VIEWS[DEFAULT_CAMERA_VIEW]
     this.currentView = view
     const target = new Vector3(preset.target[0], preset.target[1], preset.target[2])
@@ -86,7 +106,7 @@ export class CameraRig {
       .multiplyScalar(this.fit)
       .add(target)
 
-    if (options.immediate) {
+    if (options.immediate || prefersReducedMotion()) {
       this.transition = null
       this.camera.position.copy(position)
       this.controls.target.copy(target)
@@ -94,11 +114,23 @@ export class CameraRig {
       return
     }
 
+    // Fly around the target on a spherical arc instead of linearly through the
+    // character: opposite stations (front <-> back) keep a constant distance.
+    const fromTarget = this.controls.target.clone()
+    const fromSpherical = new Spherical().setFromVector3(
+      this.camera.position.clone().sub(fromTarget),
+    )
+    const toSpherical = new Spherical().setFromVector3(position.clone().sub(target))
+    let deltaTheta = toSpherical.theta - fromSpherical.theta
+    if (deltaTheta > Math.PI) deltaTheta -= Math.PI * 2
+    if (deltaTheta < -Math.PI) deltaTheta += Math.PI * 2
+
     this.transition = {
-      fromPosition: this.camera.position.clone(),
-      toPosition: position,
-      fromTarget: this.controls.target.clone(),
+      fromTarget,
       toTarget: target,
+      fromSpherical,
+      toSpherical,
+      deltaTheta,
       start: performance.now(),
       duration: CAMERA_TRANSITION_MS,
     }
@@ -110,8 +142,16 @@ export class CameraRig {
     if (!transition) return
     const progress = clamp((now - transition.start) / transition.duration, 0, 1)
     const eased = easeInOutCubic(progress)
-    this.camera.position.lerpVectors(transition.fromPosition, transition.toPosition, eased)
-    this.controls.target.lerpVectors(transition.fromTarget, transition.toTarget, eased)
+    const target = new Vector3().lerpVectors(transition.fromTarget, transition.toTarget, eased)
+    const from = transition.fromSpherical
+    const to = transition.toSpherical
+    const offset = new Vector3().setFromSphericalCoords(
+      from.radius + (to.radius - from.radius) * eased,
+      from.phi + (to.phi - from.phi) * eased,
+      from.theta + transition.deltaTheta * eased,
+    )
+    this.controls.target.copy(target)
+    this.camera.position.copy(target).add(offset)
     if (progress >= 1) this.transition = null
   }
 

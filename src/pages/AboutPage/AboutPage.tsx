@@ -1,69 +1,104 @@
 import { Link } from 'react-router-dom'
-import { AppHeader, Icon, REPOSITORY_URL } from '../../components'
+import { AppHeader, Icon, REPOSITORY_URL, type IconName } from '../../components'
+import { MODEL_IDS, MODEL_INFO } from '../../data'
 import { usePageTitle } from '../../hooks'
 
-const FEATURES = [
+const FEATURES: readonly { icon: IconName; title: string; text: string }[] = [
   {
-    icon: 'body',
-    title: 'Presets & parametric bodies',
-    text: 'Start from one of six curated characters or a female or male base, then morph height, shoulders, chest, waist, hips and limbs in real time.',
+    icon: 'mesh',
+    title: 'Real GLB base models',
+    text: 'Start from the female or male GLB body shipped in src/models. Both are normalised upright, feet on the stage, facing forward.',
   },
   {
-    icon: 'palette',
-    title: 'Face, hair & colour',
-    text: 'Pick from eight skin tones, nine hair shades and seven eye colours, across six sculpted hairstyles — from a clean buzz cut to a flowing long cut.',
+    icon: 'layers',
+    title: 'Source & low-poly layers',
+    text: 'Show or remove the original source mesh and a decimated low-poly proxy. Compare them side by side, or overlay the low-poly body as a wireframe cage.',
   },
   {
-    icon: 'shirt',
-    title: 'Mix-and-match outfit',
-    text: 'Combine tank tops, tees, long sleeves or none with shorts, pants or a skirt, plus sneakers, boots or barefoot. Every piece has 16 colours to choose from.',
+    icon: 'rotate',
+    title: 'Heading & camera control',
+    text: 'Turn with the heading slider, Q / E or auto-rotate, then orbit, zoom and jump between Front, Angle, Side and Back camera stations.',
   },
   {
-    icon: 'camera',
-    title: 'Pose, stage & export',
-    text: 'Try six poses, three studio moods and a turntable, orbit freely with mouse or touch, then save a clean PNG snapshot from any camera angle.',
+    icon: 'move',
+    title: 'Movement on a disc',
+    text: 'Walk the model across a circular ground disc with WASD, arrow keys or the on-screen D-pad, and watch live position and heading telemetry.',
   },
-] as const
+]
 
 const STEPS = [
   {
     num: '01',
-    title: 'Pick a base',
-    text: 'Choose the female or male prototype, start from one of six curated presets, or roll the Randomize dice for a fresh starting point.',
+    title: 'Pick a base body',
+    text: 'Choose the high-detail female mesh or the rigged low-poly male mesh in the left rail. Both GLB files stay in the browser cache for fast swaps.',
   },
   {
     num: '02',
-    title: 'Shape the character',
-    text: 'Dial in proportions with the body sliders, then style the hair, eyes and outfit. Every edit is saved in your browser as you go.',
+    title: 'Compare mesh layers',
+    text: 'Use the Mesh tab to display or remove the source mesh and low-poly proxy, pick Light, Medium or Heavy decimation and tint the skin.',
   },
   {
     num: '03',
-    title: 'Set the scene',
-    text: 'Strike a pose, switch between studio moods, spin the turntable and export a PNG from the Front, Angle, Side or Back camera.',
+    title: 'Turn, move & export',
+    text: 'Step the heading or let auto-rotate spin the model, walk the disc in the Motion tab, frame the shot and export a clean PNG snapshot.',
   },
 ] as const
 
 const ARCHITECTURE = [
-  ['src/three/', 'Every Three.js concern: renderer, stage, lighting, camera rig, character builders, hair, outfit, poses and animation.'],
-  ['src/components/', 'Reusable React building blocks: UI primitives, layout, builder panels and the viewport wrapper.'],
-  ['src/hooks/', 'Builder state hook and page-title helper: config updates, presets, randomize, reset and local persistence.'],
-  ['src/pages/', 'Route-level pages — Builder, About and Not Found.'],
-  ['src/styles/', 'All styling: design tokens, base rules, animations, component, layout and page styles.'],
-  ['src/data/', 'Catalogs, palettes, presets, defaults and config sanitisation shared by UI and engine.'],
-  ['src/types/', 'Shared TypeScript domain model for characters, outfits, scenes and UI contracts.'],
-  ['src/utils/', 'Framework-agnostic helpers for math, colour, random, storage, files and strings.'],
+  [
+    'src/three/',
+    'All Three.js code: renderer, lights, circular stage, camera rig, GLB loading, SimplifyModifier decimation, the layered ModelView and the movement simulation.',
+  ],
+  [
+    'src/models/',
+    'The two CC-BY-4.0 base assets (female_model.glb and male_model.glb) imported through Vite as URLs.',
+  ],
+  [
+    'src/components/',
+    'Reusable React blocks: UI primitives, layout, builder panels, the contact-sheet ModelRail and the CharacterViewport host.',
+  ],
+  [
+    'src/hooks/',
+    'useCharacterBuilder (persisted studio config, reset state) and usePageTitle — no Three.js imports.',
+  ],
+  [
+    'src/pages/',
+    'Route-level pages — Builder, About and Not Found.',
+  ],
+  [
+    'src/styles/',
+    'All styling: design tokens, base rules, animations, component, layout and page styles.',
+  ],
+  [
+    'src/data/',
+    'Model metadata and credits, skin and mood catalogs, shared simulation constants, defaults and config sanitisation.',
+  ],
+  [
+    'src/types/ & src/utils/',
+    'Shared TypeScript contracts plus framework-agnostic math, colour, formatting, storage, file and string helpers.',
+  ],
 ] as const
 
-const STACK = ['Three.js 0.188', 'React 19', 'TypeScript', 'Vite', 'React Router', 'CSS custom properties']
+const STACK = [
+  'Three.js 0.188',
+  'SimplifyModifier',
+  'GLTFLoader',
+  'React 19',
+  'TypeScript',
+  'Vite',
+  'React Router',
+  'CSS custom properties',
+]
 
 const FACTS = [
-  'Pick a preset or hit Randomize for an instant starting point.',
-  'Drag to orbit, scroll or pinch to zoom — or jump between four camera stations.',
-  'Your latest character is saved locally in this browser; nothing is uploaded.',
-  'No 3D models to download: every mesh is generated at runtime with Three.js.',
+  'Both GLB assets are CC-BY-4.0 — attribution links sit in the model rail and below.',
+  'Low-poly levels keep roughly 60%, 35% and 20% of the source body triangles; eye meshes stay intact.',
+  'The female mesh is a static high-detail base; the male mesh ships with a Mixamo skeleton but no baked animations.',
+  'Your studio settings are saved locally in this browser; nothing is uploaded.',
+  'Export PNG captures the current WebGL frame, including the model, stage and current lighting mood.',
 ] as const
 
-/** Static project overview, architecture and usage guide. */
+/** Static project overview, architecture, usage guide and asset credits. */
 export function AboutPage() {
   usePageTitle('About — Character Builder 3D')
 
@@ -75,12 +110,13 @@ export function AboutPage() {
           <header className="about-hero anim-fade-up">
             <span className="eyebrow">About the project</span>
             <h1 className="about-hero__title">
-              A character studio that runs <em>entirely in your browser.</em>
+              A GLB model studio that runs <em>entirely in your browser.</em>
             </h1>
             <p className="about-hero__lead">
-              Character Builder 3D turns presets, sliders and colour swatches into a fully volumetric
-              character prototype. Bodies are generated procedurally with Three.js geometry and parametric
-              profiles — no downloaded models, no server, just light, shapes and a little bit of play.
+              Character Builder 3D loads two real GLB base models, decimates a low-poly proxy on the fly
+              with Three.js, and turns them into an interactive turntable and plane-movement simulation.
+              Toggle mesh layers, compare topology, rotate, orbit, walk the disc and export a snapshot —
+              no server, no upload, just meshes and a little bit of play.
             </p>
             <div className="about-hero__actions">
               <Link to="/" className="btn btn--primary btn--lg">
@@ -101,7 +137,7 @@ export function AboutPage() {
 
           <section className="about-grid" aria-labelledby="about-features">
             <h2 id="about-features" className="sr-only">
-              What you can create
+              What the studio simulates
             </h2>
             {FEATURES.map((feature, index) => (
               <article
@@ -121,7 +157,7 @@ export function AboutPage() {
             <div className="about-section__head">
               <span className="eyebrow">Three steps</span>
               <h2 id="how-it-works" className="about-section__title">
-                From blank stage to shareable character
+                From base GLB to a posed snapshot
               </h2>
             </div>
             <div className="steps">
@@ -159,13 +195,58 @@ export function AboutPage() {
                   </span>
                 ))}
               </div>
-              <h3 className="stack-card__label">Good to know</h3>
-              <ul className="facts">
-                {FACTS.map((fact) => (
-                  <li key={fact}>{fact}</li>
-                ))}
-              </ul>
+              <div className="stack-card__notes">
+                <h3 className="stack-card__label">Good to know</h3>
+                <ul className="facts">
+                  {FACTS.map((fact) => (
+                    <li key={fact}>{fact}</li>
+                  ))}
+                </ul>
+              </div>
             </article>
+          </section>
+
+          <section className="about-section" aria-labelledby="model-credits">
+            <div className="about-section__head">
+              <span className="eyebrow">Asset credits</span>
+              <h2 id="model-credits" className="about-section__title">
+                Base models, licensed CC-BY-4.0
+              </h2>
+              <p className="about-credits__lead">
+                Both base meshes come from Sketchfab and are redistributed unmodified apart from
+                normalising scale and position at load time. Low-poly variants are generated in the
+                browser from these files.
+              </p>
+            </div>
+            <div className="credit-grid">
+              {MODEL_IDS.map((id) => {
+                const info = MODEL_INFO[id]
+                return (
+                  <article key={id} className="credit-card">
+                    <span className="credit-card__badge">{info.name}</span>
+                    <h3>
+                      <a href={info.credit.sourceUrl} target="_blank" rel="noreferrer">
+                        {info.credit.title}
+                      </a>
+                    </h3>
+                    <p>
+                      By{' '}
+                      <a href={info.credit.authorUrl} target="_blank" rel="noreferrer">
+                        {info.credit.author}
+                      </a>
+                    </p>
+                    <a
+                      className="credit-card__license"
+                      href={info.credit.licenseUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {info.credit.license} — Creative Commons Attribution 4.0
+                    </a>
+                  </article>
+                )
+              })}
+            </div>
           </section>
 
           <footer className="about-footer">

@@ -56,6 +56,12 @@ export function roundTo(value: number, digits = 2): number {
   return Math.round(value * factor) / factor
 }
 
+/** Normalise an angle in degrees into the integer range 0–359 (360° wraps to 0°). */
+export function wrapDegrees(degrees: number): number {
+  const rounded = Math.round(degrees)
+  return ((rounded % 360) + 360) % 360
+}
+
 /**
  * Convert a 0–100 slider value to a signed −1…1 factor where 50 maps to 0.
  * Useful to morph neutral body metrics up or down.

@@ -1,93 +1,159 @@
 import type {
-  Appearance,
-  BodyKey,
   BuilderTab,
-  CharacterConfig,
-  Gender,
-  Outfit,
-  PoseId,
-  SceneSettings,
+  CameraView,
+  MoveDirection,
+  StudioConfig,
+  StudioTelemetry,
 } from '../../types'
-import { cn } from '../../utils'
+import { cn, wrapDegrees } from '../../utils'
 import { type TabItem, Tabs } from '../ui/Tabs'
 import { tabPanelProps } from '../ui/tabIds'
-import { BodyPanel } from './BodyPanel'
-import { OutfitPanel } from './OutfitPanel'
-import { PosePanel } from './PosePanel'
-import { StylePanel } from './StylePanel'
+import { MeshPanel } from './MeshPanel'
+import { MotionPanel } from './MotionPanel'
+import { ScenePanel } from './ScenePanel'
 
-const TAB_ID_PREFIX = 'builder'
+const TAB_ID_PREFIX = 'studio'
 
 const BUILDER_TABS: readonly TabItem<BuilderTab>[] = [
-  { id: 'body', label: 'Body', icon: 'body' },
-  { id: 'style', label: 'Style', icon: 'palette' },
-  { id: 'outfit', label: 'Outfit', icon: 'shirt' },
-  { id: 'pose', label: 'Pose & Stage', icon: 'pose' },
+  { id: 'mesh', label: 'Mesh', icon: 'mesh' },
+  { id: 'motion', label: 'Motion', icon: 'move' },
+  { id: 'scene', label: 'Scene', icon: 'sun' },
 ]
 
 export interface BuilderPanelProps {
-  config: CharacterConfig
+  config: StudioConfig
   /** Active tab (controlled, so the page can jump between tabs if needed). */
   tab: BuilderTab
   onTabChange: (tab: BuilderTab) => void
-  onGenderChange: (gender: Gender) => void
-  onBodyChange: (key: BodyKey, value: number) => void
-  onBodyReset: () => void
-  onAppearanceChange: (patch: Partial<Appearance>) => void
-  onOutfitChange: (patch: Partial<Outfit>) => void
-  onPoseChange: (pose: PoseId) => void
-  onSceneChange: (patch: Partial<SceneSettings>) => void
+  /** Apply an edit recipe to the config (panel controls write through this). */
+  updateConfig: (recipe: (draft: StudioConfig) => void) => void
+  /** Step the configured heading (Q / E and the turn buttons). */
+  onRotateBy: (deltaDegrees: number) => void
+  telemetry: StudioTelemetry
+  cameraView: CameraView
+  onMoveStart: (direction: MoveDirection) => void
+  onMoveEnd: (direction: MoveDirection) => void
+  onNudge: (direction: MoveDirection) => void
+  onResetPosition: () => void
+  onCameraViewChange: (view: CameraView) => void
+  onCameraReset: () => void
   className?: string
 }
 
-/** Right-hand control panel: tabbed character editor (Body, Style, Outfit, Pose & Stage). */
+/** Right-hand control panel: Mesh, Motion and Scene tabs for the model studio. */
 export function BuilderPanel({
   config,
   tab,
   onTabChange,
-  onGenderChange,
-  onBodyChange,
-  onBodyReset,
-  onAppearanceChange,
-  onOutfitChange,
-  onPoseChange,
-  onSceneChange,
+  updateConfig,
+  onRotateBy,
+  telemetry,
+  cameraView,
+  onMoveStart,
+  onMoveEnd,
+  onNudge,
+  onResetPosition,
+  onCameraViewChange,
+  onCameraReset,
   className,
 }: BuilderPanelProps) {
   return (
-    <aside className={cn('builder-panel', className)} aria-label="Character controls">
-      <h2 className="sr-only">Character controls</h2>
+    <aside className={cn('builder-panel', className)} aria-label="Studio controls">
+      <h2 className="sr-only">Studio controls</h2>
       <Tabs
         tabs={BUILDER_TABS}
         value={tab}
         onChange={onTabChange}
-        label="Character controls"
+        label="Studio controls"
         idPrefix={TAB_ID_PREFIX}
         className="builder-panel__tabs"
       />
 
       <div className="builder-panel__body">
-        <div {...tabPanelProps(TAB_ID_PREFIX, 'body', tab === 'body')} className="builder-panel__panel">
-          <BodyPanel
-            gender={config.gender}
-            body={config.body}
-            onGenderChange={onGenderChange}
-            onBodyChange={onBodyChange}
-            onBodyReset={onBodyReset}
+        <div
+          {...tabPanelProps(TAB_ID_PREFIX, 'mesh', tab === 'mesh')}
+          className="builder-panel__panel"
+        >
+          <MeshPanel
+            model={config.model}
+            showMesh={config.showMesh}
+            showLowPoly={config.showLowPoly}
+            lowPolyLevel={config.lowPolyLevel}
+            skinTone={config.skinTone}
+            onShowMeshChange={(visible) =>
+              updateConfig((draft) => {
+                draft.showMesh = visible
+              })
+            }
+            onShowLowPolyChange={(visible) =>
+              updateConfig((draft) => {
+                draft.showLowPoly = visible
+              })
+            }
+            onLowPolyLevelChange={(level) =>
+              updateConfig((draft) => {
+                draft.lowPolyLevel = level
+              })
+            }
+            onSkinToneChange={(hex) =>
+              updateConfig((draft) => {
+                draft.skinTone = hex
+              })
+            }
           />
         </div>
-        <div {...tabPanelProps(TAB_ID_PREFIX, 'style', tab === 'style')} className="builder-panel__panel">
-          <StylePanel appearance={config.appearance} onChange={onAppearanceChange} />
+
+        <div
+          {...tabPanelProps(TAB_ID_PREFIX, 'motion', tab === 'motion')}
+          className="builder-panel__panel"
+        >
+          <MotionPanel
+            rotation={config.rotation}
+            autoRotate={config.autoRotate}
+            moveSpeed={config.moveSpeed}
+            telemetry={telemetry}
+            onRotationChange={(degrees) =>
+              updateConfig((draft) => {
+                draft.rotation = wrapDegrees(degrees)
+              })
+            }
+            onRotateBy={onRotateBy}
+            onAutoRotateChange={(autoRotate) =>
+              updateConfig((draft) => {
+                draft.autoRotate = autoRotate
+              })
+            }
+            onMoveSpeedChange={(speed) =>
+              updateConfig((draft) => {
+                draft.moveSpeed = speed
+              })
+            }
+            onMoveStart={onMoveStart}
+            onMoveEnd={onMoveEnd}
+            onNudge={onNudge}
+            onResetPosition={onResetPosition}
+          />
         </div>
-        <div {...tabPanelProps(TAB_ID_PREFIX, 'outfit', tab === 'outfit')} className="builder-panel__panel">
-          <OutfitPanel outfit={config.outfit} onChange={onOutfitChange} />
-        </div>
-        <div {...tabPanelProps(TAB_ID_PREFIX, 'pose', tab === 'pose')} className="builder-panel__panel">
-          <PosePanel
-            pose={config.pose}
+
+        <div
+          {...tabPanelProps(TAB_ID_PREFIX, 'scene', tab === 'scene')}
+          className="builder-panel__panel"
+        >
+          <ScenePanel
             scene={config.scene}
-            onPoseChange={onPoseChange}
-            onSceneChange={onSceneChange}
+            cameraView={cameraView}
+            onMoodChange={(mood) =>
+              updateConfig((draft) => {
+                draft.scene.mood = mood
+              })
+            }
+            onGuidesChange={(guides) =>
+              updateConfig((draft) => {
+                draft.scene.guides = guides
+              })
+            }
+            onCameraViewChange={onCameraViewChange}
+            onCameraReset={onCameraReset}
           />
         </div>
       </div>

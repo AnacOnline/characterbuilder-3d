@@ -25,7 +25,7 @@
   /* Text */
   --text-1: #f4f6fa;
   --text-2: #a7b0c2;
-  --text-3: #727d93;
+  --text-3: #8590a4;
   --text-ink: #0d1206;
 
   /* Brand palette */
@@ -77,7 +77,7 @@
   /* Layout */
   --header-height: 64px;
   --panel-width: 352px;
-  --presets-width: 304px;
+  --rail-width: 304px;
   --content-max: 1560px;
 
   /* Layers */

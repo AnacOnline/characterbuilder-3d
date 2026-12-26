@@ -4,8 +4,6 @@ export { ColorSwatches } from './ui/ColorSwatches'
 export type { ColorSwatchesProps } from './ui/ColorSwatches'
 export { Icon } from './ui/Icon'
 export type { IconName, IconProps } from './ui/Icon'
-export { PresetCard } from './ui/PresetCard'
-export type { PresetCardProps } from './ui/PresetCard'
 export { rovingIndexForKey } from './ui/roving'
 export type { RovingKeyInput, RovingOrientation } from './ui/roving'
 export { Section } from './ui/Section'
@@ -25,24 +23,23 @@ export { AppHeader, REPOSITORY_URL } from './layout/AppHeader'
 export type { AppHeaderProps } from './layout/AppHeader'
 export { BrandMark } from './layout/BrandMark'
 export {
-  BodyPanel,
   BuilderPanel,
   BuilderStage,
+  MeshPanel,
+  ModelRail,
   MoodSelector,
-  OutfitPanel,
-  PosePanel,
-  PresetSidebar,
-  StylePanel,
+  MotionPanel,
+  ScenePanel,
 } from './builder'
 export type {
-  BodyPanelProps,
   BuilderPanelProps,
+  BuilderStageHandle,
   BuilderStageProps,
+  MeshPanelProps,
+  ModelRailProps,
   MoodSelectorProps,
-  OutfitPanelProps,
-  PosePanelProps,
-  PresetSidebarProps,
-  StylePanelProps,
+  MotionPanelProps,
+  ScenePanelProps,
 } from './builder'
 export { CharacterViewport } from './three/CharacterViewport'
 export type { CharacterViewportHandle, CharacterViewportProps } from './three/CharacterViewport'

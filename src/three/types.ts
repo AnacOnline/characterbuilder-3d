@@ -1,153 +1,15 @@
-import type { BufferGeometry, Group, Material, MeshStandardMaterial, Object3D } from 'three'
-import type { CameraView, CharacterConfig, Gender, SceneMood } from '../types'
+import type {
+  CameraView,
+  MoveDirection,
+  SceneMood,
+  StudioConfig,
+  StudioTelemetry,
+} from '../types'
 
-/* -------------------------------------------------------------------------- */
-/*  Poses & rig                                                               */
-/* -------------------------------------------------------------------------- */
-
-/** Articulated joints driven by poses. */
-export type JointName =
-  | 'hips'
-  | 'spine'
-  | 'head'
-  | 'shoulderL'
-  | 'elbowL'
-  | 'wristL'
-  | 'shoulderR'
-  | 'elbowR'
-  | 'wristR'
-  | 'legL'
-  | 'kneeL'
-  | 'ankleL'
-  | 'legR'
-  | 'kneeR'
-  | 'ankleR'
-
-export const JOINT_NAMES: readonly JointName[] = [
-  'hips',
-  'spine',
-  'head',
-  'shoulderL',
-  'elbowL',
-  'wristL',
-  'shoulderR',
-  'elbowR',
-  'wristR',
-  'legL',
-  'kneeL',
-  'ankleL',
-  'legR',
-  'kneeR',
-  'ankleR',
-]
-
-/** Euler XYZ rotation in radians: `[pitch (x), yaw (y), roll (z)]`. */
-export type EulerTuple = [number, number, number]
-
-export interface PoseDefinition {
-  /** Degrees per joint (converted to radians by the pose library). */
-  rotations: Partial<Record<JointName, EulerTuple>>
-  /** Translation of the whole character root in world units. */
-  rootOffset?: EulerTuple
-  /** Rotation of the whole character root. */
-  rootRotation?: EulerTuple
-}
-
-/** Joint objects addressed by the pose animator / procedural motion. */
-export type CharacterJoints = Record<JointName, Object3D>
-
-/* -------------------------------------------------------------------------- */
-/*  Body metrics                                                              */
-/* -------------------------------------------------------------------------- */
-
-/** Fully resolved body measurements (world units, before the height scale is applied). */
-export interface BodyMetrics {
-  gender: Gender
-  /** Vertical root scale driven by the "Height" slider. */
-  heightScale: number
-  /** Uniform radius factor driven by the "Limbs" slider. */
-  limbScale: number
-
-  /* Vertical landmarks */
-  ankleY: number
-  kneeY: number
-  hipJointY: number
-  crotchY: number
-  waistY: number
-  chestY: number
-  shoulderY: number
-  neckBaseY: number
-  headPivotY: number
-  headCenterY: number
-
-  /* Torso widths (half extents) */
-  shoulderHalfWidth: number
-  chestHalfWidth: number
-  chestHalfDepth: number
-  waistHalfWidth: number
-  waistHalfDepth: number
-  hipHalfWidth: number
-  hipHalfDepth: number
-  hipJointX: number
-
-  /* Head & neck */
-  neckRadius: number
-  headHalfWidth: number
-  headHalfDepth: number
-  headHeight: number
-
-  /* Limb lengths */
-  upperArmLength: number
-  forearmLength: number
-  thighLength: number
-  calfLength: number
-
-  /* Limb radii */
-  upperArmTopR: number
-  upperArmBottomR: number
-  forearmTopR: number
-  forearmBottomR: number
-  thighTopR: number
-  thighBottomR: number
-  calfTopR: number
-  calfBottomR: number
-  handScale: number
-  bustSize: number
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Character instance                                                        */
-/* -------------------------------------------------------------------------- */
-
-/** A built character ready to be posed, rebuilt or disposed. */
-export interface CharacterInstance {
-  root: Group
-  joints: CharacterJoints
-  meshes: Object3D[]
-  /** Dispose every geometry created for this character (materials are shared). */
-  dispose: () => void
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Materials & scene moods                                                   */
-/* -------------------------------------------------------------------------- */
-
-/** Shared PBR materials. One set lives for the whole engine session. */
-export interface MaterialSet {
-  skin: MeshStandardMaterial
-  hair: MeshStandardMaterial
-  eyeWhite: MeshStandardMaterial
-  iris: MeshStandardMaterial
-  pupil: MeshStandardMaterial
-  hairTie: MeshStandardMaterial
-  lips: MeshStandardMaterial
-  top: MeshStandardMaterial
-  bottom: MeshStandardMaterial
-  shoe: MeshStandardMaterial
-  sole: MeshStandardMaterial
-  dispose: () => void
-}
-
+/**
+ * Lighting, backdrop and floor preset for one stage mood.
+ * Colours are tuned so skin tones stay readable in every mood.
+ */
 export interface SceneMoodPreset {
   id: SceneMood
   backgroundTop: string
@@ -179,31 +41,36 @@ export interface SceneMoodPreset {
 export interface EngineOptions {
   /** Element that hosts the WebGL canvas (must have a non-zero size). */
   container: HTMLElement
-  /** Initial character configuration. */
-  config: CharacterConfig
+  /** Initial studio configuration. */
+  config: StudioConfig
   /** Initial camera station. @default 'three-quarter' */
   cameraView?: CameraView
-  /** Called once after the first frame has been rendered. */
+  /** Called once the models are ready and the first complete frame was rendered. */
   onReady?: () => void
-  /** Called when the engine cannot start or loses its WebGL context. */
+  /** Called when WebGL cannot start or loses its context, or a model fails to load. */
   onError?: (message: string) => void
+  /** Called when a base model starts / finishes loading and being processed. */
+  onLoadingChange?: (loading: boolean) => void
+  /** Live position / heading readout (throttled while moving or turning). */
+  onTelemetry?: (telemetry: StudioTelemetry) => void
+  /** Q / E key presses ask the React layer to step the configured heading. */
+  onRotateStep?: (deltaDegrees: number) => void
 }
 
-/** Imperative facade over the Three.js studio. */
+/** Imperative facade over the Three.js model studio. */
 export interface CharacterEngine {
-  /** Apply a new complete configuration (rebuilds geometry only when needed). */
-  setConfig: (config: CharacterConfig) => void
-  /** Fly the camera to one of the preset stations. */
+  /** Apply a new complete configuration (only changed features are updated). */
+  setConfig: (config: StudioConfig) => void
+  /** Fly the camera to one of the preset stations (`immediate` cuts instantly). */
   setCameraView: (view: CameraView, options?: { immediate?: boolean }) => void
   /** Return the current frame as a PNG data URL (renders synchronously first). */
   captureImage: () => string | null
-  /** Release GPU resources, observers and DOM nodes. */
+  /** Hold or release a camera-relative direction on the circular plane. */
+  setMoveDirection: (direction: MoveDirection, pressed: boolean) => void
+  /** Move a short fixed step in a direction (keyboard activation of the D-pad). */
+  nudge: (direction: MoveDirection, distance?: number) => void
+  /** Glide the character back to the centre of the disc. */
+  resetPosition: () => void
+  /** Release GPU resources, observers, listeners and DOM nodes. */
   dispose: () => void
-}
-
-/** Convenience alias used by builders. */
-export type NamedMaterial = Material
-
-export type GeometryCollector = {
-  add: (geometry: BufferGeometry) => void
 }

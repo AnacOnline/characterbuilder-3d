@@ -16,41 +16,46 @@ const ICONS = {
       <path d="M14.8 9.2v11" />
     </>
   ),
-  palette: (
+  mesh: (
     <>
-      <path d="M12 3a9 9 0 1 0 0 18h1.4a2 2 0 0 0 0-4h-1a2 2 0 0 1 0-4H16a5 5 0 0 0 5-5c0-3-4-5-9-5Z" />
-      <circle cx="7.6" cy="11.4" r=".9" fill="currentColor" stroke="none" />
-      <circle cx="9.8" cy="7.6" r=".9" fill="currentColor" stroke="none" />
-      <circle cx="14.2" cy="7" r=".9" fill="currentColor" stroke="none" />
+      <path d="M12 3.8 3.6 19h16.8L12 3.8Z" />
+      <path d="M7.8 11.4h8.4" />
+      <path d="M12 3.8v7.6" />
     </>
   ),
-  shirt: (
-    <path d="M8.5 4 4 6.6l1.9 4.2L8 9.6V20h8V9.6l2.1 1.2L20 6.6 15.5 4a3.6 3.6 0 0 1-7 0Z" />
-  ),
-  pose: (
+  layers: (
     <>
-      <path d="M12 3.5c.5 4.2 1.8 5.5 6 6-4.2.5-5.5 1.8-6 6-.5-4.2-1.8-5.5-6-6 4.2-.5 5.5-1.8 6-6Z" />
-      <path d="M18.5 14.5c.25 2 .9 2.65 2.9 2.9-2 .25-2.65.9-2.9 2.9-.25-2-.9-2.65-2.9-2.9 2-.25 2.65-.9 2.9-2.9Z" />
-      <path d="M5.5 15.5c.2 1.5.7 2 2.2 2.2-1.5.2-2 .7-2.2 2.2-.2-1.5-.7-2-2.2-2.2 1.5-.2 2-.7 2.2-2.2Z" />
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 13 9 5 9-5" />
     </>
   ),
-  sparkle: (
-    <path d="M12 3.5c.6 4.3 2.2 5.9 6.5 6.5-4.3.6-5.9 2.2-6.5 6.5-.6-4.3-2.2-5.9-6.5-6.5 4.3-.6 5.9-2.2 6.5-6.5Z" />
-  ),
-  dice: (
+  move: (
     <>
-      <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
-      <circle cx="8.4" cy="8.4" r="1.05" fill="currentColor" stroke="none" />
-      <circle cx="15.6" cy="8.4" r="1.05" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="12" r="1.05" fill="currentColor" stroke="none" />
-      <circle cx="8.4" cy="15.6" r="1.05" fill="currentColor" stroke="none" />
-      <circle cx="15.6" cy="15.6" r="1.05" fill="currentColor" stroke="none" />
+      <path d="M12 3.5v17" />
+      <path d="M3.5 12h17" />
+      <path d="m9 6.5 3-3 3 3" />
+      <path d="m9 17.5 3 3 3-3" />
+      <path d="m6.5 9-3 3 3 3" />
+      <path d="m17.5 9 3 3-3 3" />
     </>
   ),
   rotate: (
     <>
       <path d="M20 12a8 8 0 1 1-2.35-5.65" />
       <path d="M20 4.5v4.2h-4.2" />
+    </>
+  ),
+  target: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.6h6.4L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-8Z" />
+      <circle cx="12" cy="12.4" r="3.3" />
     </>
   ),
   download: (
@@ -66,44 +71,19 @@ const ICONS = {
       <path d="M4 4.5v4.3h4.3" />
     </>
   ),
-  camera: (
-    <>
-      <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.6h6.4L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-8Z" />
-      <circle cx="12" cy="12.4" r="3.3" />
-    </>
-  ),
-  layers: (
-    <>
-      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
-      <path d="m3 13 9 5 9-5" />
-    </>
-  ),
-  sliders: (
-    <>
-      <path d="M4 7h9" />
-      <path d="M17 7h3" />
-      <circle cx="15" cy="7" r="2" />
-      <path d="M4 17h3" />
-      <path d="M11 17h9" />
-      <circle cx="9" cy="17" r="2" />
-    </>
-  ),
-  close: (
-    <>
-      <path d="M6 6l12 12" />
-      <path d="M18 6 6 18" />
-    </>
-  ),
-  menu: (
-    <>
-      <path d="M4 7h16" />
-      <path d="M4 12h16" />
-      <path d="M4 17h10" />
-    </>
-  ),
   check: <path d="m5 12.6 4.4 4.4L19 7.4" />,
-  'chevron-down': <path d="m6 9 6 6 6-6" />,
-  'chevron-right': <path d="m9 6 6 6-6 6" />,
+  'arrow-up': (
+    <>
+      <path d="M12 19.5v-15" />
+      <path d="m6 10.5 6-6 6 6" />
+    </>
+  ),
+  'arrow-down': (
+    <>
+      <path d="M12 4.5v15" />
+      <path d="m6 13.5 6 6 6-6" />
+    </>
+  ),
   'arrow-right': (
     <>
       <path d="M4.5 12h15" />
@@ -136,7 +116,6 @@ const ICONS = {
       <path d="m17.6 6.4 1.5-1.5" />
     </>
   ),
-  moon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />,
   github: (
     <path
       fill="currentColor"

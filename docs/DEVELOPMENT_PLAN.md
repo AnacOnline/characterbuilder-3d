@@ -1,5 +1,11 @@
 # Character Builder 3D — Objectives & Development Plan
 
+> **Current scope (Part 5):** the studio now uses two shipped GLB base models (`src/models/female_model.glb`,
+> `src/models/male_model.glb`) as the character body base, with mesh-layer comparison, rotation, camera
+> stations, plane movement on a circular disc and PNG export. Parts 0–4 below are kept as the record of
+> the original procedural-builder work; Part 5 documents the pivot and supersedes the primitive
+> character, hair, outfit, pose and preset parts.
+
 ## 1. Objectives → Key Points
 
 1. **Character prototype in Three.js**
@@ -59,6 +65,33 @@
 - README with screenshots, controls, architecture, scripts and deployment notes.
 - Lint + type-check + production build, browser QA on desktop and mobile sizes.
 - **Push 5.**
+
+### Part 5 — Pivot: GLB base models, layer compare & plane-movement simulation
+- 5.1 Shared simulation contract (`src/types`, `src/data`)
+  - Replace the body/outfit/pose config with `StudioConfig` (model, skin tone, source/low-poly layers, decimation level, heading, auto-rotate, move speed, mood, guides) and `StudioTelemetry` (`x`, `z`, `heading`, `moving`).
+  - Add `MODEL_INFO` for both GLB assets: measured source and low-poly triangle/vertex/mesh counts, model badges, and CC-BY-4.0 credits (author, source and licence URLs).
+  - Add the low-poly levels (Light / Medium / Heavy ≈ 60% / 35% / 20% of body triangles, eyes intact), skin-tone and mood catalogs, camera options, `DEFAULT_CONFIG` and `sanitizeStudioConfig` for `characterbuilder-3d:studio:v1`.
+  - Add Three-free `src/data/simulation.ts` constants shared with the UI: disc radius 2.05 u, movement boundary 1.40 u, model height 1.82 u, 15° turn step, 0.35 u D-pad nudge, 0.6–3.0 u/s speed range (default 1.8), default camera Angle.
+- 5.2 Three.js GLB pipeline (`src/three`)
+  - Load the shipped GLBs with `GLTFLoader`, normalise both bodies to 1.82 u with feet at `y = 0` and centre on the disc, and split body meshes from eye meshes.
+  - Build low-poly proxies in-browser with `SimplifyModifier`; cache each asset promise per session, preload the other model 500 ms after the first loads, ignore stale switch responses, and evict failed loads so retry refetches.
+  - Implement the layer matrix: smooth source only; flat-shaded low-poly only; source + low-poly wireframe cage with low-poly eyes hidden to avoid z-fighting; or empty stage with disc and guides remaining. Skin tone tints every body layer while eyes keep their studio green.
+  - Rework the stage as a circular platform (radius 2.05 u) with guide rings, Studio / Dawn / Midnight moods and skin-tone-safe lighting.
+  - Engine facade keeps `CharacterEngine` / `EngineOptions` / `createCharacterEngine`; friendly `onError` for WebGL start failure, lost WebGL context and model load failure; loading/ready notifications.
+- 5.3 Rotation, camera & plane-movement simulation (`src/three`)
+  - Effective heading = wrapped `config.rotation + spinOffset`; heading slider, ±15° buttons and `Q` / `E` steps (auto-repeat ignored); auto-rotate adds 0.55 rad/s to the spin offset and eases back to the configured heading when switched off.
+  - Camera-relative movement from `WASD` / arrows and the on-screen D-pad; exponential velocity smoothing, normalised diagonals, 1.40 u circular clamp that removes outward velocity so input slides along the rim; D-pad tap / keyboard activation glides 0.35 u; `R` and Return to centre glide home. Clear inputs on blur / hidden tab; ignore shortcuts in text entry and with modifiers; leave slider arrow keys to sliders.
+  - Telemetry throttled to 100 ms, emitted immediately on settle and once after the first model frame; engine rounds x/z to 3 decimals, HUD shows 2 decimals, heading and state.
+  - OrbitControls (drag orbit, wheel/pinch zoom, panning disabled, damping on) with Front / Angle / Side / Back stations; 700 ms flights interpolate a spherical arc around the target using the shortest azimuth delta; flush drag inertia before flights; exact re-frame when clicking the active pill; drag cancels flights; narrow-aspect pull-back; `prefers-reduced-motion` instant cuts.
+  - Synchronous PNG export of the current frame.
+- 5.4 React studio & styling (`src/components`, `src/pages`, `src/hooks`, `src/styles`)
+  - New `ModelRail` (model cards with stats, badges, CC-BY credit lines and Reset studio), `BuilderStage` (HUD, camera pills, telemetry, auto-rotate and Export PNG with toasts), `CharacterViewport` host (loading / busy / error overlays with Try again), and Mesh / Motion / Scene panels.
+  - `useCharacterBuilder` exposes granular actions, `updateConfig`, `reset` and `canReset`, persisting config under `characterbuilder-3d:studio:v1`; camera view stays session-only and resets to Angle on reload.
+  - Rewrite the About page for the model studio (features, steps, architecture, CC-BY-4.0 credit cards), redesign builder CSS, and add mobile sticky stage + tabs and tablet rail strip layouts.
+- 5.5 Docs, QA & release
+  - Rewrite `README.md` (features, controls, mesh rules, movement, camera, persistence, architecture, credits, verification); add `docs/SIMULATION.md` as the simulation reference; append Part 5 while keeping Parts 0–4.
+  - Run `npm run lint` and `npm run build`; verify in headless Chrome on desktop, tablet and mobile: layers, rotation, camera flights and reset, movement and boundary, D-pad hold/touch, persistence, PNG export, model-load failure retry, WebGL context-loss retry, reduced motion, About/404, and the production build under `/characterbuilder-3d/`.
+  - **Push 6.**
 
 ## 3. Conventions
 - No Three.js import outside `src/three/`.
