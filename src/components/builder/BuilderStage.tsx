@@ -116,6 +116,8 @@ export function BuilderStage({
                 key={view.value}
                 type="button"
                 aria-pressed={active}
+                disabled={!ready}
+                title={active ? 'Recentre camera on this view' : `Switch to ${view.label} view`}
                 className={cn('stage-camera__btn', active && 'is-active')}
                 onClick={() => selectView(view.value)}
               >
@@ -137,6 +139,7 @@ export function BuilderStage({
             className={cn('stage-action', turntable && 'is-active')}
             aria-pressed={turntable}
             aria-label="Turntable"
+            disabled={!ready}
             title="Turntable — spin the character slowly"
             onClick={() => onTurntableChange(!turntable)}
           >
@@ -155,17 +158,17 @@ export function BuilderStage({
         </div>
       </div>
 
-      {toast ? (
-        <div
-          key={toast.id}
-          className={cn('stage-toast', toast.tone === 'error' && 'stage-toast--error')}
-          role="status"
-          aria-live="polite"
-        >
-          <Icon name={toast.tone === 'error' ? 'info' : 'check'} size={15} />
-          <span>{toast.message}</span>
-        </div>
-      ) : null}
+      <div className="stage-toast-region" role="status" aria-live="polite" aria-atomic="true">
+        {toast ? (
+          <div
+            key={toast.id}
+            className={cn('stage-toast', toast.tone === 'error' && 'stage-toast--error')}
+          >
+            <Icon name={toast.tone === 'error' ? 'info' : 'check'} size={15} />
+            <span>{toast.message}</span>
+          </div>
+        ) : null}
+      </div>
     </section>
   )
 }

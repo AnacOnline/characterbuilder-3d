@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AppHeader, BuilderPanel, BuilderStage, Icon, PresetSidebar } from '../../components'
-import { useCharacterBuilder } from '../../hooks'
+import { useCharacterBuilder, usePageTitle } from '../../hooks'
 import type { BuilderTab, CameraView } from '../../types'
 
 /**
@@ -9,6 +9,7 @@ import type { BuilderTab, CameraView } from '../../types'
  * panel, wired together by `useCharacterBuilder`.
  */
 export function BuilderPage() {
+  usePageTitle('Builder — Character Builder 3D')
   const builder = useCharacterBuilder()
   const [tab, setTab] = useState<BuilderTab>('body')
   const [cameraView, setCameraView] = useState<CameraView>('three-quarter')

@@ -25,6 +25,7 @@ export function PresetCard({ preset, active = false, modified = false, onSelect,
   return (
     <button
       type="button"
+      data-preset-id={preset.id}
       aria-pressed={active}
       className={cn('preset-card', active && 'is-active', modified && 'is-modified', className)}
       onClick={() => onSelect(preset)}

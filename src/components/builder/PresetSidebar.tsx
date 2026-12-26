@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { CHARACTER_PRESETS } from '../../data'
 import type { CharacterPreset } from '../../types'
 import { cn } from '../../utils'
@@ -29,6 +30,36 @@ export function PresetSidebar({
   canReset,
   className,
 }: PresetSidebarProps) {
+  const listRef = useRef<HTMLDivElement>(null)
+
+  // Keep the active preset visible when the list scrolls vertically on desktop
+  // or horizontally as a strip on smaller screens (e.g. after a reload).
+  useEffect(() => {
+    const list = listRef.current
+    if (!list || !activePresetId) return
+    const card = list.querySelector<HTMLElement>(`[data-preset-id="${activePresetId}"]`)
+    if (!card) return
+
+    const listRect = list.getBoundingClientRect()
+    const cardRect = card.getBoundingClientRect()
+
+    if (list.scrollWidth > list.clientWidth + 1) {
+      if (cardRect.left < listRect.left) {
+        list.scrollLeft -= listRect.left - cardRect.left + 6
+      } else if (cardRect.right > listRect.right) {
+        list.scrollLeft += cardRect.right - listRect.right + 6
+      }
+    }
+
+    if (list.scrollHeight > list.clientHeight + 1) {
+      if (cardRect.top < listRect.top) {
+        list.scrollTop -= listRect.top - cardRect.top + 6
+      } else if (cardRect.bottom > listRect.bottom) {
+        list.scrollTop += cardRect.bottom - listRect.bottom + 6
+      }
+    }
+  }, [activePresetId])
+
   return (
     <aside className={cn('preset-sidebar', className)} aria-label="Character presets">
       <div className="preset-sidebar__head">
@@ -37,7 +68,7 @@ export function PresetSidebar({
         <p className="preset-sidebar__text">Pick a base, then fine-tune anything in the panels.</p>
       </div>
 
-      <div className="preset-sidebar__list">
+      <div ref={listRef} className="preset-sidebar__list">
         {CHARACTER_PRESETS.map((preset) => (
           <PresetCard
             key={preset.id}

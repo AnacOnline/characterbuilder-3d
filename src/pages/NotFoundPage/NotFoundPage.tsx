@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom'
 import { AppHeader, Icon } from '../../components'
+import { usePageTitle } from '../../hooks'
 
 /** Fallback route for unknown URLs. */
 export function NotFoundPage() {
+  usePageTitle('Page not found — Character Builder 3D')
+
   return (
     <div className="builder-shell">
       <AppHeader />

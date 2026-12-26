@@ -1,26 +1,27 @@
 import { Link } from 'react-router-dom'
 import { AppHeader, Icon, REPOSITORY_URL } from '../../components'
+import { usePageTitle } from '../../hooks'
 
 const FEATURES = [
   {
     icon: 'body',
-    title: 'Parametric bodies',
-    text: 'Start from a female or male base, then morph height, shoulders, chest, waist, hips and limb thickness in real time.',
+    title: 'Presets & parametric bodies',
+    text: 'Start from one of six curated characters or a female or male base, then morph height, shoulders, chest, waist, hips and limbs in real time.',
   },
   {
     icon: 'palette',
-    title: 'Face, hair & skin',
-    text: 'Swap skin tones, eye colours and six sculpted hair styles — from a clean buzz cut to a flowing long cut.',
+    title: 'Face, hair & colour',
+    text: 'Pick from eight skin tones, nine hair shades and seven eye colours, across six sculpted hairstyles — from a clean buzz cut to a flowing long cut.',
   },
   {
     icon: 'shirt',
     title: 'Mix-and-match outfit',
-    text: 'Combine tank tops, tees and long sleeves with shorts, pants or a skirt, plus sneakers, boots or barefoot.',
+    text: 'Combine tank tops, tees, long sleeves or none with shorts, pants or a skirt, plus sneakers, boots or barefoot. Every piece has 16 colours to choose from.',
   },
   {
     icon: 'camera',
     title: 'Pose, stage & export',
-    text: 'Try six poses, three studio moods and a turntable, orbit with your mouse, then export a clean PNG snapshot.',
+    text: 'Try six poses, three studio moods and a turntable, orbit freely with mouse or touch, then save a clean PNG snapshot from any camera angle.',
   },
 ] as const
 
@@ -28,33 +29,44 @@ const STEPS = [
   {
     num: '01',
     title: 'Pick a base',
-    text: 'Choose the female or male body prototype, or start from one of the six curated character presets.',
+    text: 'Choose the female or male prototype, start from one of six curated presets, or roll the Randomize dice for a fresh starting point.',
   },
   {
     num: '02',
     title: 'Shape the character',
-    text: 'Dial in proportions with the body sliders, then style the face, hair, colours and outfit until it feels right.',
+    text: 'Dial in proportions with the body sliders, then style the hair, eyes and outfit. Every edit is saved in your browser as you go.',
   },
   {
     num: '03',
     title: 'Set the scene',
-    text: 'Strike a pose, choose the lighting mood, spin the turntable and download a PNG to share your prototype.',
+    text: 'Strike a pose, switch between studio moods, spin the turntable and export a PNG from the Front, Angle, Side or Back camera.',
   },
-]
+] as const
 
 const ARCHITECTURE = [
-  ['src/three/', 'Every Three.js concern: renderer, stage, lighting, camera rig, character builders, hair, outfit, poses.'],
+  ['src/three/', 'Every Three.js concern: renderer, stage, lighting, camera rig, character builders, hair, outfit, poses and animation.'],
   ['src/components/', 'Reusable React building blocks: UI primitives, layout, builder panels and the viewport wrapper.'],
+  ['src/hooks/', 'Builder state hook and page-title helper: config updates, presets, randomize, reset and local persistence.'],
   ['src/pages/', 'Route-level pages — Builder, About and Not Found.'],
   ['src/styles/', 'All styling: design tokens, base rules, animations, component, layout and page styles.'],
+  ['src/data/', 'Catalogs, palettes, presets, defaults and config sanitisation shared by UI and engine.'],
+  ['src/types/', 'Shared TypeScript domain model for characters, outfits, scenes and UI contracts.'],
   ['src/utils/', 'Framework-agnostic helpers for math, colour, random, storage, files and strings.'],
-  ['src/data/', 'Catalogs, palettes, presets and defaults shared by UI and engine.'],
-]
+] as const
 
-const STACK = ['Three.js', 'React 19', 'TypeScript', 'Vite', 'React Router', 'CSS custom properties']
+const STACK = ['Three.js 0.188', 'React 19', 'TypeScript', 'Vite', 'React Router', 'CSS custom properties']
+
+const FACTS = [
+  'Pick a preset or hit Randomize for an instant starting point.',
+  'Drag to orbit, scroll or pinch to zoom — or jump between four camera stations.',
+  'Your latest character is saved locally in this browser; nothing is uploaded.',
+  'No 3D models to download: every mesh is generated at runtime with Three.js.',
+] as const
 
 /** Static project overview, architecture and usage guide. */
 export function AboutPage() {
+  usePageTitle('About — Character Builder 3D')
+
   return (
     <div className="builder-shell">
       <AppHeader />
@@ -66,9 +78,9 @@ export function AboutPage() {
               A character studio that runs <em>entirely in your browser.</em>
             </h1>
             <p className="about-hero__lead">
-              Character Builder 3D turns a handful of sliders and swatches into a fully volumetric character
-              prototype. Bodies are generated procedurally with Three.js primitives and parametric surfaces — no
-              downloaded models, no server, just geometry, light and a little bit of play.
+              Character Builder 3D turns presets, sliders and colour swatches into a fully volumetric
+              character prototype. Bodies are generated procedurally with Three.js geometry and parametric
+              profiles — no downloaded models, no server, just light, shapes and a little bit of play.
             </p>
             <div className="about-hero__actions">
               <Link to="/" className="btn btn--primary btn--lg">
@@ -87,7 +99,10 @@ export function AboutPage() {
             </div>
           </header>
 
-          <section className="about-grid" aria-label="Features">
+          <section className="about-grid" aria-labelledby="about-features">
+            <h2 id="about-features" className="sr-only">
+              What you can create
+            </h2>
             {FEATURES.map((feature, index) => (
               <article
                 key={feature.title}
@@ -144,10 +159,11 @@ export function AboutPage() {
                   </span>
                 ))}
               </div>
+              <h3 className="stack-card__label">Good to know</h3>
               <ul className="facts">
-                <li>Zero 3D model downloads — all geometry is generated at runtime.</li>
-                <li>Your latest character is saved locally in the browser.</li>
-                <li>Fully responsive: works with mouse, keyboard and touch.</li>
+                {FACTS.map((fact) => (
+                  <li key={fact}>{fact}</li>
+                ))}
               </ul>
             </article>
           </section>

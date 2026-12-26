@@ -56,6 +56,7 @@ export function BuilderPanel({
 }: BuilderPanelProps) {
   return (
     <aside className={cn('builder-panel', className)} aria-label="Character controls">
+      <h2 className="sr-only">Character controls</h2>
       <Tabs
         tabs={BUILDER_TABS}
         value={tab}
