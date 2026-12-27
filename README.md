@@ -7,7 +7,7 @@ stage, and lets you compare the source mesh with a low-poly proxy, rotate and fr
 around the disc and export a clean PNG. Everything runs client-side — no backend, no uploads.
 
 > Earlier parts of the project built a procedural character builder. The [development plan](docs/DEVELOPMENT_PLAN.md)
-> keeps that history in Parts 0–4; **Part 5** documents the GLB-model pivot.
+> keeps that history in Parts 0–4; **Part 5** documents the GLB-model pivot and **Part 6** adds procedural Dynamics for both models.
 
 ## Studio at a glance
 
@@ -16,8 +16,8 @@ around the disc and export a clean PNG. Everything runs client-side — no backe
 
   | Model | Source mesh | Low-poly proxies (Light / Medium / Heavy) | Notes |
   | --- | --- | --- | --- |
-  | **Female Base** | 13,014 tris · 8,492 verts · 3 meshes | 8,816 / 6,194 / 4,618 tris | Static high-detail mesh; eye meshes stay intact at every level |
-  | **Male Base** | 2,954 tris · 5,986 verts · 1 mesh | 1,772 / 1,034 / 590 tris | Low-poly body with a Mixamo skeleton; no baked animations |
+  | **Female Base** | 13,014 tris · 8,492 verts · 3 meshes | 8,816 / 6,194 / 4,618 tris | Static high-detail mesh, auto-rigged at runtime for Dynamics; eye meshes stay intact at every level |
+  | **Male Base** | 2,954 tris · 5,986 verts · 1 mesh | 1,772 / 1,034 / 590 tris | Low-poly body with a Mixamo skeleton; no baked animations (procedural gaits drive its bones) |
 
   Low-poly variants are generated **in the browser** from the loaded GLB with Three.js
   `SimplifyModifier`. Light, Medium and Heavy keep roughly 60%, 35% and 20% of the source body
@@ -30,6 +30,12 @@ around the disc and export a clean PNG. Everything runs client-side — no backe
 - **Orbit camera with camera-relative movement** — drag to orbit, scroll to zoom, jump between four
   preset stations, and walk the model across the circular stage with `WASD`, arrow keys or the on-screen
   D-pad.
+- **Dynamics tab** — both models share procedural Walk, Run, Turn and Circulate gaits plus an Idle
+  rest pose. Tempo scales motion speed and cadence; walk/run follow the facing direction and curve
+  along the disc rim, while Circulate merges onto a centre orbit. Manual controls interrupt a scripted
+  motion immediately. The male GLB drives its shipped Mixamo skeleton; the static female mesh is
+  auto-rigged at runtime (19-bone skeleton, up to 4 skin influences per vertex, eyes following the
+  head), and every source / low-poly layer animates together.
 - **Scene & surface** — eight skin tones (tinting all mesh layers while the eyes keep their studio
   green), three lighting moods (Studio / Dawn / Midnight) and optional disc guides.
 - **PNG export** — renders the current frame synchronously and downloads it as
@@ -54,6 +60,8 @@ around the disc and export a clean PNG. Everything runs client-side — no backe
 | Tap / click a D-pad button (or activate it with `Space` / `Enter`) | Glide 0.35 u in that camera-relative direction |
 | `R` or **Return to centre** | Glide back to the middle of the disc |
 | Move speed slider | Set walking speed from 0.6 to 3.0 u/s (default 1.8) |
+| **Dynamics** tab | Choose Idle / Walk / Run / Turn / Circulate and adjust scripted tempo (0.5x–1.5x) |
+| Manual WASD / D-pad / Q / E during a scripted motion | Pause Dynamics and take manual control |
 | **Scene** tab | Lighting mood, disc guides, camera framing |
 | Auto-rotate / Export PNG buttons | Toggle turntable spin / download the current view as PNG |
 | `Reset studio` | Restore default config, re-centre the model and return the camera to Angle |
@@ -91,8 +99,33 @@ is clamped to a **1.40 u** boundary so the body never walks off the platform.
   decimals and degrees, so the rounded pair's distance from the centre can differ by ~0.004 u from the
   exact value.
 
-For the complete model — input axes, rotation state, boundary maths, telemetry and persistence — see
-[`docs/SIMULATION.md`](docs/SIMULATION.md).
+## Procedural dynamics
+
+The stage and manual movement of Part 5 are unchanged; the **Dynamics** tab adds scripted motion on
+top of them.
+
+| Mode | Travel | Tempo 1 motion |
+| --- | --- | --- |
+| **Idle** | – | Eases back to the shipped rest pose (T-pose) |
+| **Walk** | `0.85 u/s × tempo` | Walks along the facing heading; at the rim it steers onto the tangent |
+| **Run** | `2.20 u/s × tempo` | Same field as Walk with a faster, forward-leaning run gait |
+| **Turn** | in place | Turns left at `75°/s × tempo` with a stepping gait |
+| **Circulate** | `1.10 u/s × tempo` | Merges onto a `0.95 u` orbit around the centre |
+
+- **Tempo** (`0.50×–1.50×`) scales speed, turn rate and stride cadence together, so feet never slide
+  faster than the ground.
+- **World rules**: scripted modes use the same `1.40 u` boundary as manual movement; `WASD` / arrows,
+  a D-pad press or tap, `R`, Return to centre or `Q` / `E` interrupt the scripted motion at once and
+  pause Dynamics (the dynamics readout, radio and saved config switch to Idle). Choosing a mode turns
+  Auto-rotate off, and enabling Auto-rotate or changing the heading returns Dynamics to Idle.
+- **Live readout**: Speed, Heading, Position, Gait phase (degrees), disc radius and tempo; the stage
+  HUD adds `Gait <Mode>` while a scripted motion runs, while its state badge still reads `Moving` /
+  `Idle`.
+- **Rigs**: one shared gait definition drives both skeletons through root-axis bone rotations. Idle
+  restores every bone's rest quaternion, so the shipped T-pose is reproduced exactly.
+
+For the complete model — input axes, rotation state, boundary maths, dynamics fields and steering
+maths, gait blending, rigs, telemetry and persistence — see [`docs/SIMULATION.md`](docs/SIMULATION.md).
 
 ## Camera
 
@@ -121,12 +154,14 @@ For the complete model — input axes, rotation state, boundary maths, telemetry
   friendly overlay in the stage instead of a blank canvas or uncaught exception.
 - **Saved config**: `localStorage` key `characterbuilder-3d:studio:v1`, JSON
   `{ "version": 1, "config": { ... } }`, containing `model`, `skinTone`, `showMesh`, `showLowPoly`,
-  `lowPolyLevel`, `rotation`, `autoRotate`, `moveSpeed`, `scene.mood` and `scene.guides`. Stored values
+  `lowPolyLevel`, `rotation`, `autoRotate`, `moveSpeed`, `dynamics.mode`, `dynamics.tempo`,
+  `scene.mood` and `scene.guides`. Stored values
   are sanitised against the catalogs and ranges on restore; invalid or outdated payloads fall back to
   defaults.
-- **Not saved**: camera view, character position, in-flight auto-rotate offset, active tab and toasts.
-  After a reload the studio restores the saved mesh/motion/scene config and returns the camera to
-  Angle with the character back at the centre.
+- **Not saved**: camera view, character position, in-flight auto-rotate offset, gait phase, active tab
+  and toasts. After a reload the studio restores the saved mesh/motion/scene config and returns the
+  camera to Angle with the character starting from the centre; a saved non-idle Dynamics mode
+  resumes immediately (and a saved non-idle mode always wins over a conflicting `autoRotate`).
 
 ## Tech stack
 
@@ -190,6 +225,9 @@ headless Chrome (hardware-accelerated WebGL via ANGLE) on desktop 1440×900, tab
   re-frame, orbit/zoom/reframe, camera flight mid-frame, spatial mood and disc-guide changes.
 - `WASD`/arrow movement, D-pad hold-to-walk, pointer release, keyboard-activated nudge, speed slider,
   centre return, boundary clamp, live telemetry, PNG export (`toDataURL`) and toast dismissal.
+- Procedural Idle / Walk / Run / Turn / Circulate on both models (source and low-poly layers),
+  visibly changing pose, travel / heading, tempo, boundary following, orbiting, manual interruption,
+  auto-rotate exclusion, keyboard radio-group navigation, saved settings and responsive Dynamics layout.
 - Rapid female ↔ male switching, failed GLB load → error overlay → **Try again** recovery, WebGL
   context loss → **Try again** recovery, `prefers-reduced-motion` instant camera cuts.
 - Mobile sticky stage + tab strip, touch D-pad hold/release, tablet rail layout, About and 404 pages,
@@ -214,6 +252,6 @@ separate files.
 ## Documentation
 
 - [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) — objectives and Parts 0–4 (original
-  procedural builder) plus Part 5 (GLB model pivot).
+  procedural builder) plus Part 5 (GLB model pivot) and Part 6 (procedural Dynamics).
 - [`docs/SIMULATION.md`](docs/SIMULATION.md) — movement, rotation, camera, telemetry, layer and
   persistence reference for the model studio.

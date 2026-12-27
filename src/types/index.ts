@@ -3,6 +3,8 @@ export type {
   CameraView,
   ChoiceOption,
   ColorOption,
+  DynamicsMode,
+  DynamicsSettings,
   LowPolyLevel,
   MeshStats,
   ModelCredit,

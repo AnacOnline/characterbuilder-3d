@@ -55,6 +55,11 @@ export interface EngineOptions {
   onTelemetry?: (telemetry: StudioTelemetry) => void
   /** Q / E key presses ask the React layer to step the configured heading. */
   onRotateStep?: (deltaDegrees: number) => void
+  /**
+   * Keyboard movement, D-pad holds, nudges, return-to-centre and Q / E take
+   * manual control back: the React layer pauses the scripted dynamics mode.
+   */
+  onDynamicsInterrupt?: () => void
 }
 
 /** Imperative facade over the Three.js model studio. */

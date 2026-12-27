@@ -25,6 +25,7 @@ export { BrandMark } from './layout/BrandMark'
 export {
   BuilderPanel,
   BuilderStage,
+  DynamicsPanel,
   MeshPanel,
   ModelRail,
   MoodSelector,
@@ -35,6 +36,7 @@ export type {
   BuilderPanelProps,
   BuilderStageHandle,
   BuilderStageProps,
+  DynamicsPanelProps,
   MeshPanelProps,
   ModelRailProps,
   MoodSelectorProps,

@@ -20,9 +20,9 @@ const FEATURES: readonly { icon: IconName; title: string; text: string }[] = [
     text: 'Turn with the heading slider, Q / E or auto-rotate, then orbit, zoom and jump between Front, Angle, Side and Back camera stations.',
   },
   {
-    icon: 'move',
-    title: 'Movement on a disc',
-    text: 'Walk the model across a circular ground disc with WASD, arrow keys or the on-screen D-pad, and watch live position and heading telemetry.',
+    icon: 'footsteps',
+    title: 'Movement & procedural motion',
+    text: 'Walk manually with WASD or the D-pad, or animate both bases with scripted Walk, Run, Turn and Circulate modes, adjustable tempo and live telemetry.',
   },
 ]
 
@@ -39,15 +39,15 @@ const STEPS = [
   },
   {
     num: '03',
-    title: 'Turn, move & export',
-    text: 'Step the heading or let auto-rotate spin the model, walk the disc in the Motion tab, frame the shot and export a clean PNG snapshot.',
+    title: 'Animate, move & export',
+    text: 'Choose a procedural motion in Dynamics, move freely in the Motion tab, frame the shot and export a clean PNG snapshot.',
   },
 ] as const
 
 const ARCHITECTURE = [
   [
     'src/three/',
-    'All Three.js code: renderer, lights, circular stage, camera rig, GLB loading, SimplifyModifier decimation, the layered ModelView and the movement simulation.',
+    'All Three.js code: renderer, lights, circular stage, camera rig, GLB loading, SimplifyModifier decimation, generated / Mixamo character rigs and both movement simulations.',
   ],
   [
     'src/models/',
@@ -93,7 +93,7 @@ const STACK = [
 const FACTS = [
   'Both GLB assets are CC-BY-4.0 — attribution links sit in the model rail and below.',
   'Low-poly levels keep roughly 60%, 35% and 20% of the source body triangles; eye meshes stay intact.',
-  'The female mesh is a static high-detail base; the male mesh ships with a Mixamo skeleton but no baked animations.',
+    'The female mesh is a static high-detail base auto-rigged in memory; the male mesh reuses its Mixamo skeleton. Both share the procedural motion presets.',
   'Your studio settings are saved locally in this browser; nothing is uploaded.',
   'Export PNG captures the current WebGL frame, including the model, stage and current lighting mood.',
 ] as const
@@ -114,9 +114,9 @@ export function AboutPage() {
             </h1>
             <p className="about-hero__lead">
               Character Builder 3D loads two real GLB base models, decimates a low-poly proxy on the fly
-              with Three.js, and turns them into an interactive turntable and plane-movement simulation.
-              Toggle mesh layers, compare topology, rotate, orbit, walk the disc and export a snapshot —
-              no server, no upload, just meshes and a little bit of play.
+              with Three.js, and drives both characters with procedural walk, run, turn and circulate
+              motion. Toggle mesh layers, compare topology, rotate, orbit, move on the disc and export a
+              snapshot — no server, no upload, just meshes and a little bit of play.
             </p>
             <div className="about-hero__actions">
               <Link to="/" className="btn btn--primary btn--lg">

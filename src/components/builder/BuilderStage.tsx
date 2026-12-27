@@ -6,7 +6,7 @@ import {
   useState,
   type Ref,
 } from 'react'
-import { CAMERA_VIEW_OPTIONS, describeStage } from '../../data'
+import { CAMERA_VIEW_OPTIONS, describeStage, findDynamicsOption } from '../../data'
 import type {
   CameraView,
   MoveDirection,
@@ -45,6 +45,8 @@ export interface BuilderStageProps {
   onAutoRotateChange: (autoRotate: boolean) => void
   onTelemetry: (telemetry: StudioTelemetry) => void
   onRotateStep: (deltaDegrees: number) => void
+  /** Manual movement or turning took over: pause the scripted dynamics mode. */
+  onDynamicsInterrupt: () => void
   ref?: Ref<BuilderStageHandle>
   className?: string
 }
@@ -70,6 +72,7 @@ export function BuilderStage({
   onAutoRotateChange,
   onTelemetry,
   onRotateStep,
+  onDynamicsInterrupt,
   ref,
   className,
 }: BuilderStageProps) {
@@ -79,6 +82,8 @@ export function BuilderStage({
   const [toast, setToast] = useState<StageToast | null>(null)
 
   const { name, tagline } = describeStage(config)
+  const dynamicsActive = telemetry.dynamics !== 'idle'
+  const dynamicsLabel = dynamicsActive ? findDynamicsOption(telemetry.dynamics).label : null
 
   useImperativeHandle(
     ref,
@@ -150,6 +155,7 @@ export function BuilderStage({
         onError={handleError}
         onTelemetry={onTelemetry}
         onRotateStep={onRotateStep}
+        onDynamicsInterrupt={onDynamicsInterrupt}
         className="builder-stage__viewport"
       />
 
@@ -189,7 +195,10 @@ export function BuilderStage({
             <Icon name="move" size={14} />
             <span>Drag to orbit · scroll to zoom · WASD move · Q/E turn</span>
           </p>
-          <div className="stage-telemetry" aria-label="Live telemetry">
+          <div
+            className={cn('stage-telemetry', dynamicsActive && 'is-scripted')}
+            aria-label="Live telemetry"
+          >
             <span className={cn('stage-telemetry__state', telemetry.moving && 'is-moving')}>
               <span className="stage-telemetry__dot" aria-hidden="true" />
               {telemetry.moving ? 'Moving' : 'Idle'}
@@ -206,6 +215,12 @@ export function BuilderStage({
               <span className="stage-telemetry__key">Heading</span>
               {formatDegrees(telemetry.heading)}
             </span>
+            {dynamicsLabel ? (
+              <span className="stage-telemetry__reading stage-telemetry__reading--dynamics">
+                <span className="stage-telemetry__key">Gait</span>
+                {dynamicsLabel}
+              </span>
+            ) : null}
           </div>
         </div>
 

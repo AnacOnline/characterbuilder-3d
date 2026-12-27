@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   DEFAULT_CONFIG,
+  DYNAMICS_TEMPO_RANGE,
   MOVE_SPEED_RANGE,
   createDefaultConfig,
   sanitizeStudioConfig,
 } from '../data'
-import type { LowPolyLevel, ModelId, SceneSettings, StudioConfig } from '../types'
+import type { DynamicsMode, LowPolyLevel, ModelId, SceneSettings, StudioConfig } from '../types'
 import { clamp, cloneDeep, deepEqual, readStorage, roundTo, wrapDegrees, writeStorage } from '../utils'
 
 /** localStorage key holding the latest studio session. */
@@ -43,6 +44,10 @@ export interface CharacterBuilderApi {
   rotateBy: (deltaDegrees: number) => void
   setAutoRotate: (autoRotate: boolean) => void
   setMoveSpeed: (speed: number) => void
+  /** Select a scripted dynamic motion (`idle` pauses it); any motion turns auto-rotate off. */
+  setDynamicsMode: (mode: DynamicsMode) => void
+  /** Set the dynamics tempo multiplier (clamped to 0.5–1.5). */
+  setDynamicsTempo: (tempo: number) => void
   setScene: (patch: Partial<SceneSettings>) => void
   /** Apply an immutable-style edit recipe to a copy of the current config. */
   updateConfig: (recipe: (draft: StudioConfig) => void) => void
@@ -120,6 +125,7 @@ export function useCharacterBuilder(): CharacterBuilderApi {
     (degrees: number) => {
       updateConfig((draft) => {
         draft.rotation = wrapDegrees(degrees)
+        draft.dynamics.mode = 'idle'
       })
     },
     [updateConfig],
@@ -129,6 +135,7 @@ export function useCharacterBuilder(): CharacterBuilderApi {
     (deltaDegrees: number) => {
       updateConfig((draft) => {
         draft.rotation = wrapDegrees(draft.rotation + deltaDegrees)
+        draft.dynamics.mode = 'idle'
       })
     },
     [updateConfig],
@@ -138,6 +145,7 @@ export function useCharacterBuilder(): CharacterBuilderApi {
     (autoRotate: boolean) => {
       updateConfig((draft) => {
         draft.autoRotate = autoRotate
+        if (autoRotate) draft.dynamics.mode = 'idle'
       })
     },
     [updateConfig],
@@ -147,6 +155,28 @@ export function useCharacterBuilder(): CharacterBuilderApi {
     (speed: number) => {
       updateConfig((draft) => {
         draft.moveSpeed = roundTo(clamp(speed, MOVE_SPEED_RANGE.min, MOVE_SPEED_RANGE.max), 1)
+      })
+    },
+    [updateConfig],
+  )
+
+  const setDynamicsMode = useCallback(
+    (mode: DynamicsMode) => {
+      updateConfig((draft) => {
+        draft.dynamics.mode = mode
+        if (mode !== 'idle') draft.autoRotate = false
+      })
+    },
+    [updateConfig],
+  )
+
+  const setDynamicsTempo = useCallback(
+    (tempo: number) => {
+      updateConfig((draft) => {
+        draft.dynamics.tempo = roundTo(
+          clamp(tempo, DYNAMICS_TEMPO_RANGE.min, DYNAMICS_TEMPO_RANGE.max),
+          2,
+        )
       })
     },
     [updateConfig],
@@ -180,6 +210,8 @@ export function useCharacterBuilder(): CharacterBuilderApi {
     rotateBy,
     setAutoRotate,
     setMoveSpeed,
+    setDynamicsMode,
+    setDynamicsTempo,
     setScene,
     updateConfig,
     reset,

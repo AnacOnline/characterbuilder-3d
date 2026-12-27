@@ -470,6 +470,14 @@
   white-space: nowrap;
 }
 
+.stage-telemetry__reading--dynamics {
+  color: var(--accent-bright);
+}
+
+.stage-telemetry__reading--dynamics .stage-telemetry__key {
+  color: var(--accent-bright);
+}
+
 .stage-telemetry__key {
   font-family: var(--font-display);
   font-size: 9.5px;
@@ -1028,6 +1036,220 @@
 
 .mood-option.is-active .mood-option__radio::after {
   transform: scale(1);
+}
+
+/* Dynamics tab ------------------------------------------------------------ */
+.dynamics-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dynamics-mode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-2);
+  text-align: left;
+  transition:
+    border-color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.dynamics-mode:hover {
+  border-color: var(--border-default);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text-1);
+}
+
+.dynamics-mode.is-active {
+  border-color: rgba(200, 242, 80, 0.4);
+  background: rgba(200, 242, 80, 0.07);
+  box-shadow: 0 8px 22px -18px rgba(200, 242, 80, 0.5);
+  color: var(--text-1);
+}
+
+.dynamics-mode__icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-3);
+}
+
+.dynamics-mode.is-active .dynamics-mode__icon {
+  border-color: rgba(200, 242, 80, 0.24);
+  background: rgba(200, 242, 80, 0.1);
+  color: var(--accent-bright);
+}
+
+.dynamics-mode__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dynamics-mode__name {
+  color: var(--text-1);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.dynamics-mode__desc {
+  color: var(--text-3);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.dynamics-mode__radio {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+}
+
+.dynamics-mode__radio::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.dynamics-mode.is-active .dynamics-mode__radio {
+  border-color: var(--accent);
+}
+
+.dynamics-mode.is-active .dynamics-mode__radio::after {
+  transform: scale(1);
+}
+
+.dynamics-readout {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.018));
+}
+
+.dynamics-readout__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 11px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.dynamics-readout__dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.dynamics-readout__dot.is-active {
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(200, 242, 80, 0.55);
+  animation: cb-pulse 1.6s ease-in-out infinite;
+}
+
+.dynamics-readout__title {
+  color: var(--text-1);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.dynamics-readout__tempo {
+  margin-left: auto;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.dynamics-readout__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dynamics-readout__grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.dynamics-readout__grid > div:nth-child(odd) {
+  border-right: 1px solid var(--border-subtle);
+}
+
+.dynamics-readout__grid dt,
+.dynamics-readout__distance > span:first-child {
+  color: var(--text-3);
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.dynamics-readout__grid dd {
+  overflow: hidden;
+  margin: 0;
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dynamics-readout__distance {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+}
+
+.dynamics-readout__distance > span:last-child {
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dynamics-hint {
+  align-items: flex-start;
+}
+
+.dynamics-hint .icon {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--accent);
 }
 
 /* Medium widths: rail becomes a horizontal strip above stage + panel ------- */

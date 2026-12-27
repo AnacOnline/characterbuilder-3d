@@ -54,3 +54,26 @@
   max-width: 100%;
   text-wrap: balance;
 }
+
+/* Builder's four controls remain legible in the fixed-width desktop panel. */
+.builder-panel__tabs .tabs__tab {
+  gap: 4px;
+  padding-right: 2px;
+  padding-left: 2px;
+  font-size: 10.5px;
+}
+
+@media (max-width: 899px) {
+  .builder-panel__tabs .tabs__tab {
+    gap: 5px;
+    padding-right: 4px;
+    padding-left: 4px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 359px) {
+  .builder-panel__tabs .tabs__label {
+    font-size: 10px;
+  }
+}

@@ -14,7 +14,7 @@ import type { BuilderTab, CameraView, MoveDirection, StudioTelemetry } from '../
 
 /**
  * Builder page: base-model rail, live Three.js simulation stage and the
- * tabbed Mesh / Motion / Scene panel, wired together by `useCharacterBuilder`.
+ * tabbed Mesh / Motion / Dynamics / Scene panel, wired together by `useCharacterBuilder`.
  */
 export function BuilderPage() {
   usePageTitle('Builder — Character Builder 3D')
@@ -28,6 +28,9 @@ export function BuilderPage() {
     z: 0,
     heading: builder.config.rotation,
     moving: false,
+    dynamics: 'idle',
+    speed: 0,
+    gait: 0,
   }))
   const stageRef = useRef<BuilderStageHandle>(null)
 
@@ -93,6 +96,7 @@ export function BuilderPage() {
           onAutoRotateChange={builder.setAutoRotate}
           onTelemetry={setTelemetry}
           onRotateStep={rotateBuilderBy}
+          onDynamicsInterrupt={() => builder.setDynamicsMode('idle')}
         />
 
         <BuilderPanel
@@ -110,6 +114,8 @@ export function BuilderPage() {
           onResetPosition={handleResetPosition}
           onCameraViewChange={setCameraView}
           onCameraReset={handleCameraReset}
+          onDynamicsModeChange={builder.setDynamicsMode}
+          onDynamicsTempoChange={builder.setDynamicsTempo}
         />
       </main>
     </div>

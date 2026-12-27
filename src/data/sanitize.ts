@@ -1,9 +1,16 @@
-import type { LowPolyLevel, ModelId, SceneSettings, StudioConfig } from '../types'
+import type {
+  DynamicsMode,
+  DynamicsSettings,
+  LowPolyLevel,
+  ModelId,
+  SceneSettings,
+  StudioConfig,
+} from '../types'
 import { clamp, normalizeHex, roundTo } from '../utils'
-import { SCENE_MOOD_OPTIONS } from './catalogs'
+import { DYNAMICS_OPTIONS, SCENE_MOOD_OPTIONS } from './catalogs'
 import { DEFAULT_CONFIG } from './defaults'
 import { LOW_POLY_LEVELS, MODEL_IDS } from './models'
-import { MOVE_SPEED_RANGE } from './simulation'
+import { DYNAMICS_TEMPO_RANGE, MOVE_SPEED_RANGE } from './simulation'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -29,6 +36,25 @@ function pickFinite(value: unknown, fallback: number, min: number, max: number, 
   return digits > 0 ? roundTo(clamped, digits) : Math.round(clamped)
 }
 
+function sanitizeDynamics(raw: unknown): DynamicsSettings {
+  const record = asRecord(raw)
+  const fallback = DEFAULT_CONFIG.dynamics
+  return {
+    mode: pickFrom<DynamicsMode>(
+      DYNAMICS_OPTIONS.map((option) => option.value),
+      record.mode,
+      fallback.mode,
+    ),
+    tempo: pickFinite(
+      record.tempo,
+      fallback.tempo,
+      DYNAMICS_TEMPO_RANGE.min,
+      DYNAMICS_TEMPO_RANGE.max,
+      2,
+    ),
+  }
+}
+
 function sanitizeScene(raw: unknown): SceneSettings {
   const record = asRecord(raw)
   const fallback = DEFAULT_CONFIG.scene
@@ -50,6 +76,7 @@ function sanitizeScene(raw: unknown): SceneSettings {
 export function sanitizeStudioConfig(raw: unknown): StudioConfig {
   const record = asRecord(raw)
   const fallback = DEFAULT_CONFIG
+  const dynamics = sanitizeDynamics(record.dynamics)
   return {
     model: pickFrom<ModelId>(MODEL_IDS, record.model, fallback.model),
     skinTone:
@@ -59,7 +86,10 @@ export function sanitizeStudioConfig(raw: unknown): StudioConfig {
     showLowPoly: pickBoolean(record.showLowPoly, fallback.showLowPoly),
     lowPolyLevel: pickFrom<LowPolyLevel>(LOW_POLY_LEVELS, record.lowPolyLevel, fallback.lowPolyLevel),
     rotation: pickFinite(record.rotation, fallback.rotation, 0, 359),
-    autoRotate: pickBoolean(record.autoRotate, fallback.autoRotate),
+    // Auto-rotate and scripted dynamics are mutually exclusive: a restored
+    // scripted motion pauses the turntable spin.
+    autoRotate:
+      pickBoolean(record.autoRotate, fallback.autoRotate) && dynamics.mode === 'idle',
     moveSpeed: pickFinite(
       record.moveSpeed,
       fallback.moveSpeed,
@@ -67,6 +97,7 @@ export function sanitizeStudioConfig(raw: unknown): StudioConfig {
       MOVE_SPEED_RANGE.max,
       1,
     ),
+    dynamics,
     scene: sanitizeScene(record.scene),
   }
 }

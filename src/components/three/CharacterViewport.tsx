@@ -34,6 +34,8 @@ export interface CharacterViewportProps {
   onTelemetry?: (telemetry: StudioTelemetry) => void
   /** Q / E key presses ask the React layer to step the configured heading. */
   onRotateStep?: (deltaDegrees: number) => void
+  /** Manual movement / turning took control back: pause the scripted dynamics mode. */
+  onDynamicsInterrupt?: () => void
   className?: string
 }
 
@@ -50,6 +52,7 @@ export function CharacterViewport({
   onError,
   onTelemetry,
   onRotateStep,
+  onDynamicsInterrupt,
   className,
 }: CharacterViewportProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -64,6 +67,7 @@ export function CharacterViewport({
   const onErrorRef = useRef(onError)
   const onTelemetryRef = useRef(onTelemetry)
   const onRotateStepRef = useRef(onRotateStep)
+  const onDynamicsInterruptRef = useRef(onDynamicsInterrupt)
 
   const [ready, setReady] = useState(false)
   const [busy, setBusy] = useState(true)
@@ -77,6 +81,7 @@ export function CharacterViewport({
     onErrorRef.current = onError
     onTelemetryRef.current = onTelemetry
     onRotateStepRef.current = onRotateStep
+    onDynamicsInterruptRef.current = onDynamicsInterrupt
   })
 
   // Create (and on cleanup dispose) the Three.js engine for each attempt.
@@ -101,6 +106,7 @@ export function CharacterViewport({
       onLoadingChange: (loading) => setBusy(loading),
       onTelemetry: (telemetry) => onTelemetryRef.current?.(telemetry),
       onRotateStep: (delta) => onRotateStepRef.current?.(delta),
+      onDynamicsInterrupt: () => onDynamicsInterruptRef.current?.(),
     })
 
     engineRef.current = engine

@@ -1,6 +1,6 @@
 import type { StudioConfig } from '../types'
 import { cloneDeep } from '../utils'
-import { MOVE_SPEED_RANGE } from './simulation'
+import { DYNAMICS_TEMPO_RANGE, MOVE_SPEED_RANGE } from './simulation'
 
 /** The studio state shown on first load and restored by "Reset". */
 export const DEFAULT_CONFIG: Readonly<StudioConfig> = {
@@ -12,6 +12,10 @@ export const DEFAULT_CONFIG: Readonly<StudioConfig> = {
   rotation: 0,
   autoRotate: false,
   moveSpeed: MOVE_SPEED_RANGE.defaultValue,
+  dynamics: {
+    mode: 'idle',
+    tempo: DYNAMICS_TEMPO_RANGE.defaultValue,
+  },
   scene: {
     mood: 'studio',
     guides: true,

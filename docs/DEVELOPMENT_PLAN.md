@@ -1,10 +1,10 @@
 # Character Builder 3D — Objectives & Development Plan
 
-> **Current scope (Part 5):** the studio now uses two shipped GLB base models (`src/models/female_model.glb`,
+> **Current scope (Part 6):** the studio uses two shipped GLB base models (`src/models/female_model.glb`,
 > `src/models/male_model.glb`) as the character body base, with mesh-layer comparison, rotation, camera
-> stations, plane movement on a circular disc and PNG export. Parts 0–4 below are kept as the record of
-> the original procedural-builder work; Part 5 documents the pivot and supersedes the primitive
-> character, hair, outfit, pose and preset parts.
+> stations, plane movement on a circular disc, procedural **Dynamics** (Idle / Walk / Run / Turn /
+> Circulate) for both models and PNG export. Parts 0–4 below are kept as the record of the original
+> procedural-builder work; Part 5 documents the GLB pivot and Part 6 adds the Dynamics tab on top of it.
 
 ## 1. Objectives → Key Points
 
@@ -92,6 +92,29 @@
   - Rewrite `README.md` (features, controls, mesh rules, movement, camera, persistence, architecture, credits, verification); add `docs/SIMULATION.md` as the simulation reference; append Part 5 while keeping Parts 0–4.
   - Run `npm run lint` and `npm run build`; verify in headless Chrome on desktop, tablet and mobile: layers, rotation, camera flights and reset, movement and boundary, D-pad hold/touch, persistence, PNG export, model-load failure retry, WebGL context-loss retry, reduced motion, About/404, and the production build under `/characterbuilder-3d/`.
   - **Push 6.**
+
+### Part 6 — Procedural Dynamics tab for both GLB models
+- 6.1 Shared dynamics contract (`src/types`, `src/data`)
+  - Add the `dynamics` builder tab (`BuilderTab = 'mesh' | 'motion' | 'dynamics' | 'scene'`), `DynamicsMode` (`idle` / `walk` / `run` / `turn` / `circulate`) and `DynamicsSettings { mode, tempo }` to `StudioConfig`, and extend `StudioTelemetry` with `dynamics`, `speed` (2 decimals) and `gait` (whole degrees, `0` when idle).
+  - Three-free `src/data/simulation.ts`: `DYNAMICS_MODES`, `DYNAMICS_TEMPO_RANGE` (`0.5–1.5`, default `1`), `DYNAMICS_MOTION` presets — Walk `0.85 u/s` / `1.55 Hz`, Run `2.2 u/s` / `2.6 Hz`, Turn `75°/s` / `1.35 Hz`, Circulate `1.1 u/s` / `1.8 Hz` on a `0.95 u` radius.
+  - `DynamicsPanel` catalog options, `DEFAULT_CONFIG.dynamics = { mode: 'idle', tempo: 1 }`, and `sanitizeStudioConfig` rules: unknown modes fall back to `idle`, tempo clamps to `0.5–1.5` and rounds to 2 decimals, malformed payloads fall back to defaults, and restoring a non-idle mode clears a conflicting `autoRotate`.
+- 6.2 Config actions & invariants (`src/hooks/useCharacterBuilder.ts`)
+  - Add `setDynamicsMode` and `setDynamicsTempo` (clamped / rounded); choosing a non-idle motion turns `autoRotate` off.
+  - Setting a heading (slider, `rotateBy`, `Q` / `E`) or enabling `autoRotate` returns `dynamics.mode` to `idle`, so manual rotation and scripted motion never run together. Persist `dynamics` in the existing `characterbuilder-3d:studio:v1` payload (version stays 1; older payloads restore to Idle / tempo 1).
+- 6.3 Engine dynamics & procedural rigs (`src/three`)
+  - Effective dynamics mode is `idle` while a local manual interrupt is active or `autoRotate` is on. Manual input (`WASD` / arrows, D-pad press, nudge, Return to centre, `Q` / `E`, or held input detected in the loop) suspends the scripted motion immediately and calls `options.onDynamicsInterrupt` so React pauses the config; `setConfig` clears the suspension on a mode change or on a fresh config still requesting the same non-idle mode. Entering a non-idle mode drops any glide and zeroes velocity.
+  - Walk / Run: travel along the facing heading at `speed × tempo`, eased at `MOVE_EASE_RATE = 12 s⁻¹`, with the shared `1.40 u` boundary clamp. Near the rim (`> 0.86 × MOVE_RADIUS`) an outward heading (`cos(H − θ) ≥ −0.05`) steers toward the tangent (`θ ± 90°`, side chosen from the sign of `sin(H − θ)`) at `DYNAMICS_HEADING_EASE_RATE = 7 s⁻¹`, so the model curves along the boundary instead of stalling.
+  - Turn: in-place rotation adding `turnRate × tempo × dt` to the wrapped `spinOffset` (no travel). Circulate: tangent direction `(cos θ, −sin θ)` plus a capped radial pull `clamp((0.95 − r) × 1.6, ±0.9)` toward the centre orbit, normalized and followed directly (no velocity easing, which would trail the rotating tangent); the heading eases toward the travel direction.
+  - Gait phase advances by `2π × cadence × tempo × actual-speed ratio` (Turn always advances); pose weights ease at `DYNAMICS_POSE_BLEND_RATE = 8 s⁻¹` and snap to `0` / `1`. Idle blends back to the shipped rest pose (T-pose).
+  - New `src/three/models/characterRig.ts`: `ModelRig` / `RigPose` with a shared `ProceduralRig` applying root-axis bone rotations around stored rest quaternions (hips sway/bob translated via the inverse parent rest frame) so one gait definition drives both skeletons. Male rig clones the shipped Mixamo skeleton (`MALE_BONE_PATTERNS`); female auto-rig maps the static T-pose mesh onto a generated 19-bone skeleton (baked geometry, up to 4 smoothed skin influences, eyes rigid to the head).
+  - `ModelView` attaches a rig to every variant (source and low / medium / heavy low-poly), exposes `setPose`, keeps material rules and disposes rigs on teardown/replacement.
+- 6.4 Dynamics UI & styling (`src/components`, `src/pages`, `src/styles`)
+  - New `DynamicsPanel`: Idle / Walk / Run / Turn / Circulate radio cards (WAI-ARIA `radiogroup` with roving tab stop, Arrow keys / Home / End move selection and focus), Tempo slider with reset, live readout (Speed, Heading, Position, Gait phase, disc radius, active dot + `x.xx× tempo`).
+  - `BuilderPanel` gains the fourth **Dynamics** tab (Mesh / Motion / Dynamics / Scene, panels in the same DOM order); `BuilderStage` HUD adds a `Gait <Mode>` reading (and `is-scripted` accent) while a scripted motion is active, keeping the state text `Moving` / `Idle`, and forwards `onDynamicsInterrupt`; `BuilderPage` passes `() => builder.setDynamicsMode('idle')`. New icons (`footsteps`, `walk`, `run`, `orbit`, `body`, …), dynamics CSS for cards/readout, responsive checks at tablet and narrow widths; About page and README updated.
+- 6.5 Docs, QA & release
+  - Extend `docs/SIMULATION.md` with the dynamics model (modes, effective-mode rules, steering/orbit maths, gait/pose blending, rigs, telemetry fields, persistence/sanitisation, tuning constants); update README controls/features/persistence/verification; keep CC-BY-4.0 credits visible.
+  - QA: new `qa-dynamics` headless Chrome suite (tabs & panels, ARIA keyboard radio group, both models × all modes, pose pixel diffs vs Idle, tempo scaling/clamping, rim steering, Turn rate, orbit radius, auto-rotate exclusion, every manual interrupt, persistence/sanitisation/reset, low-poly layers, model switch while scripted, tablet 1024 / mobile 390 / narrow 320 layout, clean console) plus re-run of the Part 5 core, extra, about and production-build suites; `npm run lint`, `npm run typecheck`, `npm run build`.
+  - **Push 7.**
 
 ## 3. Conventions
 - No Three.js import outside `src/three/`.

@@ -2,6 +2,8 @@ import type { CameraView } from '../types'
 import {
   DEFAULT_CAMERA_VIEW,
   DISC_RADIUS,
+  DYNAMICS_MOTION,
+  DYNAMICS_TEMPO_RANGE,
   MODEL_HEIGHT,
   MOVE_RADIUS,
   NUDGE_DISTANCE,
@@ -12,6 +14,8 @@ import {
 export {
   DEFAULT_CAMERA_VIEW,
   DISC_RADIUS,
+  DYNAMICS_MOTION,
+  DYNAMICS_TEMPO_RANGE,
   MODEL_HEIGHT,
   MOVE_RADIUS,
   NUDGE_DISTANCE,
@@ -71,6 +75,23 @@ export const NUDGE_EASE_RATE = 11
 
 /** How quickly auto-rotation settles back to the set heading when switched off. */
 export const ROTATE_SETTLE_RATE = 9
+
+/**
+ * Dynamics tuning (scripted motions). Distances/speeds live in Three-free
+ * `data/simulation.ts`; these rates shape how poses and headings ease.
+ */
+/** Exponential rate (1/s) for heading steering while walking, running or orbiting. */
+export const DYNAMICS_HEADING_EASE_RATE = 7
+/** Exponential rate (1/s) for pose weight blend-in/out between rest and a motion. */
+export const DYNAMICS_POSE_BLEND_RATE = 8
+/** Fraction of the movement boundary where forward modes start curving along the rim. */
+export const DYNAMICS_RIM_STEER_FRACTION = 0.86
+/** Outward component (cos of heading − polar angle) still treated as rim-following. */
+export const DYNAMICS_RIM_OUTWARD_LIMIT = -0.05
+/** Radial correction gain (1/s) pulling a circulating character onto its orbit. */
+export const DYNAMICS_ORBIT_RADIAL_GAIN = 1.6
+/** Cap on the radial share added to the tangent field, keeps orbiting mostly tangential. */
+export const DYNAMICS_ORBIT_RADIAL_LIMIT = 0.9
 
 /** Longest frame delta (s) fed into the simulation, so tab switches never teleport. */
 export const MAX_FRAME_DT = 0.05

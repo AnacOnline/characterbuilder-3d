@@ -2,11 +2,15 @@ import { Group, MeshBasicMaterial, MeshStandardMaterial, type Mesh, type Object3
 import { LOW_POLY_LEVELS } from '../../data'
 import type { LowPolyLevel } from '../../types'
 import { EYE_COLOR, WIREFRAME_COLOR } from '../constants'
+import { createCharacterRig, type ModelRig, type RigPose } from './characterRig'
 import { cloneModelTemplate, getMeshKind, type ModelAsset } from './modelAssets'
 
 /**
  * One character on the stage: the source GLB mesh plus its three low-poly
- * variants, all sharing a positioned root and a rotating pivot.
+ * variants, all sharing a positioned root and a rotating pivot. Every variant
+ * carries its own procedural rig (the shipped Mixamo skeleton for the male
+ * base, a generated one for the static female base) so the Dynamics tab can
+ * pose whatever layer is visible.
  *
  * Layer rules:
  *  - source only   → smooth shaded source mesh
@@ -23,6 +27,7 @@ export class ModelView {
   private readonly low = {} as Record<LowPolyLevel, Object3D>
   private readonly lowBodyMeshes = {} as Record<LowPolyLevel, Mesh[]>
   private readonly lowEyeMeshes = {} as Record<LowPolyLevel, Mesh[]>
+  private readonly rigs: ModelRig[] = []
 
   private readonly bodyMaterial: MeshStandardMaterial
   private readonly lowBodyMaterial: MeshStandardMaterial
@@ -60,34 +65,26 @@ export class ModelView {
     })
 
     /* Source mesh ---------------------------------------------------------- */
-    this.source = cloneModelTemplate(asset.templates.source)
-    this.source.name = 'source-mesh'
-    this.pivot.add(this.source)
-    this.source.traverse((object) => {
-      const mesh = object as Mesh
-      if (!mesh.isMesh) return
-      mesh.material = getMeshKind(mesh) === 'eyes' ? this.eyeMaterial : this.bodyMaterial
-      mesh.castShadow = true
-      mesh.receiveShadow = false
-      // Skinned bounds are computed in bind space; skip culling so they never clip.
-      mesh.frustumCulled = false
+    this.source = this.attachRig(asset, asset.templates.source, 'source-mesh', {
+      castShadow: true,
+      receiveShadow: false,
+      lowPoly: false,
     })
 
     /* Low-poly variants ---------------------------------------------------- */
     for (const level of LOW_POLY_LEVELS) {
-      const lowRoot = cloneModelTemplate(asset.templates.low[level])
-      lowRoot.name = `low-poly-${level}`
+      const lowRoot = this.attachRig(asset, asset.templates.low[level], `low-poly-${level}`, {
+        castShadow: false,
+        receiveShadow: false,
+        lowPoly: true,
+      })
       lowRoot.visible = false
-      this.pivot.add(lowRoot)
       this.low[level] = lowRoot
       const bodyMeshes: Mesh[] = []
       const eyeMeshes: Mesh[] = []
       lowRoot.traverse((object) => {
         const mesh = object as Mesh
         if (!mesh.isMesh) return
-        mesh.castShadow = false
-        mesh.receiveShadow = false
-        mesh.frustumCulled = false
         if (getMeshKind(mesh) === 'eyes') {
           mesh.material = this.eyeMaterial
           eyeMeshes.push(mesh)
@@ -99,6 +96,36 @@ export class ModelView {
       this.lowBodyMeshes[level] = bodyMeshes
       this.lowEyeMeshes[level] = eyeMeshes
     }
+  }
+
+  /** Clone one template, wrap it in its own rig and attach it to the pivot. */
+  private attachRig(
+    asset: ModelAsset,
+    template: Object3D,
+    name: string,
+    options: { castShadow: boolean; receiveShadow: boolean; lowPoly: boolean },
+  ): Object3D {
+    const rig = createCharacterRig(asset.id, cloneModelTemplate(template))
+    const rigRoot = rig.root
+    rigRoot.name = name
+    this.rigs.push(rig)
+    this.pivot.add(rigRoot)
+
+    rigRoot.traverse((object) => {
+      const mesh = object as Mesh
+      if (!mesh.isMesh) return
+      mesh.material =
+        getMeshKind(mesh) === 'eyes'
+          ? this.eyeMaterial
+          : options.lowPoly
+            ? this.lowBodyMaterial
+            : this.bodyMaterial
+      mesh.castShadow = options.castShadow
+      mesh.receiveShadow = options.receiveShadow
+      // Skinned bounds are computed in bind space; skip culling so they never clip.
+      mesh.frustumCulled = false
+    })
+    return rigRoot
   }
 
   /** Apply the skin tint to both the smooth and the flat-shaded body materials. */
@@ -142,10 +169,17 @@ export class ModelView {
     this.root.position.set(x, 0, z)
   }
 
-  /** Dispose per-engine materials and detach from the scene graph. */
+  /** Drive every variant's skeleton with the procedural gait pose. */
+  setPose(pose: RigPose): void {
+    for (const rig of this.rigs) rig.apply(pose)
+  }
+
+  /** Dispose per-engine materials, generated rigs and detach from the scene graph. */
   dispose(): void {
     this.root.removeFromParent()
     this.pivot.clear()
+    for (const rig of this.rigs) rig.dispose()
+    this.rigs.length = 0
     this.bodyMaterial.dispose()
     this.lowBodyMaterial.dispose()
     this.wireMaterial.dispose()

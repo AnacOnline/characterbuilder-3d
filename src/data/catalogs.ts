@@ -2,9 +2,11 @@ import type {
   CameraView,
   ChoiceOption,
   ColorOption,
+  DynamicsMode,
   SceneMood,
   SceneMoodOption,
 } from '../types'
+import { DYNAMICS_MOTION } from './simulation'
 
 export const SKIN_TONES: readonly ColorOption[] = [
   { id: 'porcelain', name: 'Porcelain', hex: '#f6d9c4' },
@@ -52,3 +54,45 @@ export function findColorName(palette: readonly ColorOption[], hex: string): str
 
 /** Scene moods keyed by id (handy for exhaustive lookups). */
 export const SCENE_MOOD_IDS: readonly SceneMood[] = ['studio', 'dawn', 'midnight']
+
+const WALK = DYNAMICS_MOTION.walk
+const RUN = DYNAMICS_MOTION.run
+const TURN = DYNAMICS_MOTION.turn
+const CIRCULATE = DYNAMICS_MOTION.circulate
+
+/**
+ * Scripted motions offered by the Dynamics tab. Speeds, turn rate and orbit
+ * radius are quoted from the same Three-free constants the engine uses.
+ */
+export const DYNAMICS_OPTIONS: readonly ChoiceOption<DynamicsMode>[] = [
+  {
+    value: 'idle',
+    label: 'Idle',
+    description: 'Rest T-pose. Pauses scripted motion and eases the heading back to its configured value.',
+  },
+  {
+    value: 'walk',
+    label: 'Walk',
+    description: `Relaxed stride at ${WALK.speed} u/s that walks the facing heading and follows the rim.`,
+  },
+  {
+    value: 'run',
+    label: 'Run',
+    description: `Longer, faster stride at ${RUN.speed} u/s with forward lean and pumping arms.`,
+  },
+  {
+    value: 'turn',
+    label: 'Turn',
+    description: `Stepping turn in place, rotating left at ${TURN.turnRate} deg/s per tempo.`,
+  },
+  {
+    value: 'circulate',
+    label: 'Circulate',
+    description: `Merges onto a ${CIRCULATE.radius} u orbit around the centre at ${CIRCULATE.speed} u/s and faces the tangent.`,
+  },
+]
+
+/** Look up a Dynamics tab option, falling back to Idle for unknown modes. */
+export function findDynamicsOption(mode: DynamicsMode): ChoiceOption<DynamicsMode> {
+  return DYNAMICS_OPTIONS.find((option) => option.value === mode) ?? DYNAMICS_OPTIONS[0]
+}

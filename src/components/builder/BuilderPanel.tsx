@@ -1,6 +1,7 @@
 import type {
   BuilderTab,
   CameraView,
+  DynamicsMode,
   MoveDirection,
   StudioConfig,
   StudioTelemetry,
@@ -8,6 +9,7 @@ import type {
 import { cn, wrapDegrees } from '../../utils'
 import { type TabItem, Tabs } from '../ui/Tabs'
 import { tabPanelProps } from '../ui/tabIds'
+import { DynamicsPanel } from './DynamicsPanel'
 import { MeshPanel } from './MeshPanel'
 import { MotionPanel } from './MotionPanel'
 import { ScenePanel } from './ScenePanel'
@@ -17,6 +19,7 @@ const TAB_ID_PREFIX = 'studio'
 const BUILDER_TABS: readonly TabItem<BuilderTab>[] = [
   { id: 'mesh', label: 'Mesh', icon: 'mesh' },
   { id: 'motion', label: 'Motion', icon: 'move' },
+  { id: 'dynamics', label: 'Dynamics', icon: 'footsteps' },
   { id: 'scene', label: 'Scene', icon: 'sun' },
 ]
 
@@ -37,10 +40,12 @@ export interface BuilderPanelProps {
   onResetPosition: () => void
   onCameraViewChange: (view: CameraView) => void
   onCameraReset: () => void
+  onDynamicsModeChange: (mode: DynamicsMode) => void
+  onDynamicsTempoChange: (tempo: number) => void
   className?: string
 }
 
-/** Right-hand control panel: Mesh, Motion and Scene tabs for the model studio. */
+/** Right-hand control panel: Mesh, Motion, Dynamics and Scene tabs. */
 export function BuilderPanel({
   config,
   tab,
@@ -55,6 +60,8 @@ export function BuilderPanel({
   onResetPosition,
   onCameraViewChange,
   onCameraReset,
+  onDynamicsModeChange,
+  onDynamicsTempoChange,
   className,
 }: BuilderPanelProps) {
   return (
@@ -115,12 +122,14 @@ export function BuilderPanel({
             onRotationChange={(degrees) =>
               updateConfig((draft) => {
                 draft.rotation = wrapDegrees(degrees)
+                draft.dynamics.mode = 'idle'
               })
             }
             onRotateBy={onRotateBy}
             onAutoRotateChange={(autoRotate) =>
               updateConfig((draft) => {
                 draft.autoRotate = autoRotate
+                if (autoRotate) draft.dynamics.mode = 'idle'
               })
             }
             onMoveSpeedChange={(speed) =>
@@ -132,6 +141,19 @@ export function BuilderPanel({
             onMoveEnd={onMoveEnd}
             onNudge={onNudge}
             onResetPosition={onResetPosition}
+          />
+        </div>
+
+        <div
+          {...tabPanelProps(TAB_ID_PREFIX, 'dynamics', tab === 'dynamics')}
+          className="builder-panel__panel"
+        >
+          <DynamicsPanel
+            mode={config.dynamics.mode}
+            tempo={config.dynamics.tempo}
+            telemetry={telemetry}
+            onModeChange={onDynamicsModeChange}
+            onTempoChange={onDynamicsTempoChange}
           />
         </div>
 

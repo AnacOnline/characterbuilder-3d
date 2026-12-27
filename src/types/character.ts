@@ -13,10 +13,21 @@ export type SceneMood = 'studio' | 'dawn' | 'midnight'
 export type CameraView = 'front' | 'three-quarter' | 'side' | 'back'
 
 /** Tabs available in the studio's control panel. */
-export type BuilderTab = 'mesh' | 'motion' | 'scene'
+export type BuilderTab = 'mesh' | 'motion' | 'dynamics' | 'scene'
 
 /** Cardinal direction on the circular plane, relative to the camera. */
 export type MoveDirection = 'forward' | 'back' | 'left' | 'right'
+
+/** Scripted, procedural motions available in the Dynamics tab. */
+export type DynamicsMode = 'idle' | 'walk' | 'run' | 'turn' | 'circulate'
+
+/** Persisted Dynamics tab settings. */
+export interface DynamicsSettings {
+  /** Active scripted motion. `idle` restores the shipped rest pose. */
+  mode: DynamicsMode
+  /** Multiplier applied to scripted motion speed and stride cadence (0.5–1.5). */
+  tempo: number
+}
 
 export interface SceneSettings {
   mood: SceneMood
@@ -42,6 +53,8 @@ export interface StudioConfig {
   autoRotate: boolean
   /** Movement speed on the plane in world units per second. */
   moveSpeed: number
+  /** Scripted procedural motion driving the skeleton (Dynamics tab). */
+  dynamics: DynamicsSettings
   scene: SceneSettings
 }
 
@@ -53,8 +66,14 @@ export interface StudioTelemetry {
   z: number
   /** Effective yaw in degrees, normalised to 0–360. */
   heading: number
-  /** True while input, inertia or the return-to-centre glide is active. */
+  /** True while input, inertia, scripted motion or the return-to-centre glide is active. */
   moving: boolean
+  /** Scripted motion currently driving the rig (`idle` when none is active). */
+  dynamics: DynamicsMode
+  /** Current ground speed on the disc in world units per second. */
+  speed: number
+  /** Gait cycle phase in whole degrees (0–359); 0 while idle. */
+  gait: number
 }
 
 /** Labelled colour choice (hex value shared by UI swatches and the 3D materials). */

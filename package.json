@@ -1,6 +1,6 @@
 {
   "name": "characterbuilder-3d",
-  "description": "Character Builder 3D — a browser GLB model studio: compare source and low-poly meshes, rotate, orbit and walk a circular stage with Three.js.",
+  "description": "Character Builder 3D — a browser GLB model studio: compare source and low-poly meshes, simulate walk, run, turn and circulate motions, and explore a circular stage with Three.js.",
   "homepage": "https://anaconline.github.io/characterbuilder-3d",
   "repository": {
     "type": "git",
